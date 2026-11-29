@@ -8,10 +8,10 @@ const logoHTML = `<a href="index.html">
     </a>`;
 
 const navHTML = `<nav>
-        <button id="headerAllBtn">All</button>
-        <button id="headerCakesBtn">Cakes</button>
-        <button id="headerPastriesBtn">Pastries</button>
-        <button id="headerCookiesBtn">Cookies</button>
+        <button data-category="">All</button>
+        <button data-category="cake">Cakes</button>
+        <button data-category="pastry">Pastries</button>
+        <button data-category="cookie">Cookies</button>
     </nav>`;
 
 const addressHTML = `<address>
@@ -106,6 +106,24 @@ export function showErrorMessage(toastErrorMsg, consoleErrorMsg){
 
 export function getButtonId(button){
     return parseInt(button.dataset.id, 10); // To prevent parseInt from having to guess the number system, the number 10 after the comma indicates that this is definitely a decimal number.
+}
+
+// Attaches one click handler to the `<nav>` instead of one handler per button.
+// Calls the callback provided by each file, passing it the category of the clicked button.
+export function attachAnEventListenerToHeaderBtns(whatToDoWithCategoryOfHeaderBtn){
+    const containerOfHeaderBtns = document.querySelector('nav');
+    containerOfHeaderBtns.addEventListener('click', (event) => {
+        const clickedHeaderBtn = event.target.closest('button');
+        if(!clickedHeaderBtn){
+            return;
+        }
+        const categoryOfHeaderBtn = clickedHeaderBtn.dataset.category;
+        whatToDoWithCategoryOfHeaderBtn(categoryOfHeaderBtn);
+    });
+}
+
+export function sortFromNewToOld(listOfProducts){
+
 }
 
 // This block replaces dangerous characters with safe ones before they reach `innerHTML`, ensuring the text is displayed as plain text.

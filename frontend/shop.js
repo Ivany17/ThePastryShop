@@ -10,7 +10,8 @@ import { // Thanks to imports, the file can access the functions and variables f
     removeExtraSpaces,
     showPriceWithTwoDecimalPlaces,
     showErrorMessage,
-    safeHTMLcodes
+    safeHTMLcodes,
+    attachAnEventListenerToHeaderBtns
 } from './shared.js';
 import {
     loadProductsInTheCart,
@@ -28,31 +29,8 @@ renderHeader('shop');
 renderFooter('shop');
 
 const searchShopProducts = document.getElementById('searchProducts');
-const headerAllBtn = document.getElementById('headerAllBtn');
-const headerCakesBtn = document.getElementById('headerCakesBtn');
-const headerPastriesBtn = document.getElementById('headerPastriesBtn');
-const headerCookiesBtn = document.getElementById('headerCookiesBtn');
 
 launchTheCart();
-
-headerAllBtn.addEventListener('click', () => {
-    if(!listOfShopProducts){
-        return;
-    }
-    showCurrentListOfProducts(listOfShopProducts);
-});
-
-headerCakesBtn.addEventListener('click', () => {
-    showFilteredProductsByCategory('cake');
-});
-
-headerPastriesBtn.addEventListener('click', () => {
-    showFilteredProductsByCategory('pastry');
-});
-
-headerCookiesBtn.addEventListener('click', () => {
-    showFilteredProductsByCategory('cookie');
-});
 
 searchShopProducts.addEventListener('input', () => {
     if(!currentShopProductsByCategory){ // If the list of products fails to load for any reason, the `return` prevents .filter from being called on undefined.
@@ -60,6 +38,17 @@ searchShopProducts.addEventListener('input', () => {
     }
     const filteredByName = currentShopProductsByCategory.filter(product => product.name.toLowerCase().includes(removeExtraSpaces(searchShopProducts.value.toLowerCase()))); // Search only in certain category.
     renderShopProducts(filteredByName);
+});
+
+attachAnEventListenerToHeaderBtns((categoryOfHeaderBtn) => {
+    if(categoryOfHeaderBtn === ''){
+        if(!listOfShopProducts){
+            return;
+        }
+        showCurrentListOfProducts(listOfShopProducts);
+        return;
+    }
+    showFilteredProductsByCategory(categoryOfHeaderBtn);
 });
 
 function showCurrentListOfProducts(currentListOfProducts){
@@ -116,8 +105,7 @@ async function loadProducts(){
         if(!categoryParam){ // If the category parameter is missing from the address or is empty, then all products are displayed.
             showCurrentListOfProducts(listOfShopProducts);
         } else {
-            const filterByCategories = listOfShopProducts.filter(product => product.category.toLowerCase() === categoryParam.toLowerCase());
-            showCurrentListOfProducts(filterByCategories);
+            showFilteredProductsByCategory(categoryParam.toLowerCase());
         }
     } catch (error){
         shopProductsContainer.innerHTML = errorLoadingProductsMessage;

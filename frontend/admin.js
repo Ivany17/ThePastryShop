@@ -10,7 +10,8 @@ import { // Thanks to imports, the file can access the functions and variables f
     hasTheFormEmptyFields,
     showPriceWithTwoDecimalPlaces,
     showErrorMessage,
-    safeHTMLcodes
+    safeHTMLcodes,
+    attachAnEventListenerToHeaderBtns
 } from './shared.js';
 
 let currentEditId;
@@ -39,37 +40,23 @@ renderHeader('admin');
 renderFooter('admin');
 
 const searchAdminProducts = document.getElementById('searchProducts');
-const headerAllBtn = document.getElementById('headerAllBtn');
-const headerCakesBtn = document.getElementById('headerCakesBtn');
-const headerPastriesBtn = document.getElementById('headerPastriesBtn');
-const headerCookiesBtn = document.getElementById('headerCookiesBtn');
-
-headerAllBtn.addEventListener('click', () => {
-    if(!listOfAdminProducts){
-        return;
-    }
-    currentCategory = null;
-    searchAdminProducts.value = '';
-    showCurrentListOfProducts(listOfAdminProducts);
-});
-
-headerCakesBtn.addEventListener('click', () => {
-    searchAdminProducts.value = '';
-    showFilteredProductsByCategory('cake');
-});
-
-headerPastriesBtn.addEventListener('click', () => {
-    searchAdminProducts.value = '';
-    showFilteredProductsByCategory('pastry');
-});
-
-headerCookiesBtn.addEventListener('click', () => {
-    searchAdminProducts.value = '';
-    showFilteredProductsByCategory('cookie');
-});
 
 searchAdminProducts.addEventListener('input', () => {
     filterAndShowByName();
+});
+
+attachAnEventListenerToHeaderBtns((categoryOfHeaderBtn) => {
+    if(categoryOfHeaderBtn === ''){
+        if(!listOfAdminProducts){
+            return;
+        }
+        currentCategory = null;
+        searchAdminProducts.value = '';
+        showCurrentListOfProducts(listOfAdminProducts);
+        return;
+    }
+    searchAdminProducts.value = '';
+    showFilteredProductsByCategory(categoryOfHeaderBtn);
 });
 
 // It is called from the search handler and the `loadAdminProducts` function, and it filters the list based on the search field value so that the screen matches the field after the data is updated.
@@ -83,7 +70,7 @@ function filterAndShowByName(){
 
 function showCurrentListOfProducts(currentListOfProducts){
     currentAdminProductsByCategory = currentListOfProducts;
-    renderAdminProducts(currentAdminProductsByCategory);
+    filterAndShowByName();
 }
 
 function showFilteredProductsByCategory(category){
@@ -109,7 +96,6 @@ async function loadAdminProducts(){
         } else {
             showCurrentListOfProducts(listOfAdminProducts);
         }
-        filterAndShowByName();
     } catch (error){
         adminProductsContainer.innerHTML = 'Failed to load products. Check if the server is running.';
         console.error(error); // Outputs the actual cause of the error to the console for the developer.

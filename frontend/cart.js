@@ -173,13 +173,12 @@ function renderProductsInTheCart(listOfCards, sumOfProductPrices){
         return;
     }
     const sortedCopyOfCards = [...listOfCards].sort((firstCard, secondCard) => new Date(secondCard.addedAt) - new Date(firstCard.addedAt)); // Sorts a copy, not the original list, so that drawing the cart does not change the order of cartData; the text is converted into a date to sort from newest to oldest.
-    const productsHTML = sortedCopyOfCards.map((cardInTheCart) => {
+    const productsHTML = sortedCopyOfCards.map(cardInTheCart => { // Capitalize first letter in every word in name and category for display only (the product data doesn't change).
         const productInTheCard = cardInTheCart.productItem;
         const nameOfProductForHTML = safeHTMLcodes(capitalizeEachWord(productInTheCard.name));
         const idOfTheProduct = productInTheCard.id;
         const checkInTag = cardInTheCart.isSelected ? 'checked' : ''; // The `checked` attribute is used so that a checkbox appears with a checkmark.
         const disabledInTag = cardInTheCart.quantity === 1 ? 'disabled' : ''; // The `disabled` attribute is added to the minus button at quantity 1, so a request that the server would reject (quantity below 1) is never sent.
-        // Capitalize first letter in every word in name and category for display only (data doesn't change).
         // The checkbox is wrapped in a `label` and the plus, minus and Delete buttons have an `aria-label`, so that a screen reader can announce which product each of them belongs to.
         return `
             <div class="product-card-in-the-cart">
