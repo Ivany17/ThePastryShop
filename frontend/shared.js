@@ -22,6 +22,8 @@ const addressHTML = `<address>
 
 const copyrightHTML = '<p>&copy; Charodiya, 2026</p>';
 
+const searchProductsFieldHTML = '<input type="text" id="searchProducts" aria-label="Search products">';
+
 export function renderHeader(page){ // With export, a file can make functions and variables accessible so that other files can use them. Without export, everything remains inside the file.
     const header = document.getElementById('header-container');
     let headerHTML = logoHTML;
@@ -30,12 +32,12 @@ export function renderHeader(page){ // With export, a file can make functions an
             headerHTML += navHTML;
             break;
         case 'shop':
-            headerHTML += '<input type="text" id="searchProducts">';
+            headerHTML += searchProductsFieldHTML;
             headerHTML += navHTML;
-            headerHTML += '<button id="cartBtn">🛒</button>';
+            headerHTML += '<button id="cartBtn" aria-label="Open and close the cart">🛒</button>';
             break;
         case 'admin':
-            headerHTML += '<input type="text" id="searchProducts">';
+            headerHTML += searchProductsFieldHTML;
             headerHTML += navHTML;
             headerHTML += '<a href="shop.html">To Shop</a>';
             break;
@@ -122,8 +124,10 @@ export function attachAnEventListenerToHeaderBtns(whatToDoWithCategoryOfHeaderBt
     });
 }
 
+// Sorts a copy so the original list stays unchanged (a larger id means a newer product).
 export function sortFromNewToOld(listOfProducts){
-
+    const sortedProducts = [...listOfProducts].sort((firstProduct, secondProduct) => secondProduct.id - firstProduct.id);
+    return sortedProducts;
 }
 
 // This block replaces dangerous characters with safe ones before they reach `innerHTML`, ensuring the text is displayed as plain text.

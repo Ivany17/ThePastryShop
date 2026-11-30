@@ -11,7 +11,8 @@ import { // Thanks to imports, the file can access the functions and variables f
     showPriceWithTwoDecimalPlaces,
     showErrorMessage,
     safeHTMLcodes,
-    attachAnEventListenerToHeaderBtns
+    attachAnEventListenerToHeaderBtns,
+    sortFromNewToOld
 } from './shared.js';
 import {
     loadProductsInTheCart,
@@ -52,7 +53,7 @@ attachAnEventListenerToHeaderBtns((categoryOfHeaderBtn) => {
 });
 
 function showCurrentListOfProducts(currentListOfProducts){
-    currentShopProductsByCategory = [...currentListOfProducts].sort((firstProduct, secondProduct) => secondProduct.id - firstProduct.id); // Sorts a copy so the original list stays unchanged; the sorted list is stored here so that search filters it and keeps the newest-first order (a larger id means a newer product).
+    currentShopProductsByCategory = sortFromNewToOld(currentListOfProducts); // The sorted list is stored here so that search filters it and keeps the newest-first order.
     renderShopProducts(currentShopProductsByCategory);
     searchShopProducts.value = '';
 }

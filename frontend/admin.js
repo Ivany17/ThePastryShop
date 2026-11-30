@@ -11,7 +11,8 @@ import { // Thanks to imports, the file can access the functions and variables f
     showPriceWithTwoDecimalPlaces,
     showErrorMessage,
     safeHTMLcodes,
-    attachAnEventListenerToHeaderBtns
+    attachAnEventListenerToHeaderBtns,
+    sortFromNewToOld
 } from './shared.js';
 
 let currentEditId;
@@ -20,7 +21,7 @@ let currentAdminProductsByCategory; // Stores the current list of products in ce
 let currentCategory = null; // Stores the selected category. After adding, editing, or deleting a product, the user remains in the current category. `null` indicates that no specific category has been selected.
 const adminProductsContainer = document.getElementById('products-container');
 const inputNameOfTheProduct = document.getElementById('inputNameOfTheProduct');
-const inputDescriptionOfTheProduct = document.getElementById('descriptionOfTheProduct');
+const inputDescriptionOfTheProduct = document.getElementById('inputDescriptionOfTheProduct');
 const inputPriceOfTheProduct = document.getElementById('inputPriceOfTheProduct');
 const productCategories = document.getElementById('product-categories');
 const inputPhotoOfTheProduct = document.getElementById('inputPhotoOfTheProduct');
@@ -34,7 +35,7 @@ const editPhotoOfTheProduct = document.getElementById('editPhotoOfTheProduct');
 const saveChangesBtn = document.getElementById('saveChangesBtn');
 const cancelBtn = document.getElementById('cancelBtn');
 
-modalOverlay.style.display = 'none'; // Hide the modal window.
+closeEditWindow();
 
 renderHeader('admin');
 renderFooter('admin');
@@ -69,7 +70,7 @@ function filterAndShowByName(){
 }
 
 function showCurrentListOfProducts(currentListOfProducts){
-    currentAdminProductsByCategory = currentListOfProducts;
+    currentAdminProductsByCategory = sortFromNewToOld(currentListOfProducts); // The sorted list is stored here so that search filters it and keeps the newest-first order.
     filterAndShowByName();
 }
 
@@ -111,8 +112,7 @@ function renderAdminProducts(productsArray){
         adminProductsContainer.innerHTML = 'This item is not found';
         return;
     }
-    const sortedCopyOfProducts = [...productsArray].sort((firstProduct, secondProduct) => secondProduct.id - firstProduct.id); // Sorts a copy, not the original list, which search and categories also use; a larger id means a newer product, so this puts the newest first.
-    const productsHTML = sortedCopyOfProducts.map(product => { // Capitalize first letter in every word in name and category for display only (the product data doesn't change).
+    const productsHTML = productsArray.map(product => { // Capitalize first letter in every word in name and category for display only (the product data doesn't change).
         const nameOfProductForHTML = safeHTMLcodes(capitalizeEachWord(product.name));
         // The Remove and Edit buttons have an `aria-label` so that a screen reader can announce which product the button belongs to.
         return `
@@ -167,6 +167,10 @@ function openEditWindow(editBtn){
     editPhotoOfTheProduct.value = productToEdit.photoLinks;
     modalOverlay.style.display = 'flex';
     currentEditId = productToEdit.id;
+}
+
+function closeEditWindow(){
+    modalOverlay.style.display = 'none'; // Hide the modal window.
 }
 
 adminProductsContainer.addEventListener('click', (event) => { // A single event handler on a persistent container works for all buttons—even those created later—so it does not need to be re-attached after every re-render of the list.
@@ -239,7 +243,7 @@ saveChangesBtn.addEventListener('click', async () => {
         });
         loadAdminProducts();
         if(putResponse.ok){
-            modalOverlay.style.display = 'none';
+            closeEditWindow();
             showToastMessage(`${nameOfTheProduct} was changed`);
         } else {
             showErrorMessage(`${nameOfTheProduct} was not changed`, `Failed to change the product. The server returned an error with ${putResponse.status}`);
@@ -252,7 +256,7 @@ saveChangesBtn.addEventListener('click', async () => {
 });
 
 cancelBtn.addEventListener('click', () => {
-    modalOverlay.style.display = 'none';
+    closeEditWindow();
 });
 
 loadAdminProducts();
