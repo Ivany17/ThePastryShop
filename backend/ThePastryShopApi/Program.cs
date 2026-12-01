@@ -23,6 +23,23 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+string? FindTheErrorInData(ProductFromBody productFromBody)
+{
+    if (productFromBody.Name == "")
+    {
+        return "Product name must not be empty";
+    }
+    if (productFromBody.Description == "")
+    {
+        return "Product description must not be empty";
+    }
+    if (productFromBody.Price <= 0)
+    {
+        return "Product price must not be 0 or less";
+    }
+    return null;
+}
+
 app.UseCors("AllowFrontend");
 
 app.UseHttpsRedirection();
@@ -43,6 +60,18 @@ app.MapGet("/api/products/{id}", (AppDbContext dbContext, int id) =>
 
 app.MapPost("/api/products", async (AppDbContext dbContext, ProductFromBody productFromBody) =>
 {
+    if (productFromBody.Name == "")
+    {
+        return Results.BadRequest("Product name must not be empty");
+    }
+    if (productFromBody.Description == "")
+    {
+        return Results.BadRequest("Product description must not be empty");
+    }
+    if (productFromBody.Price <= 0)
+    {
+        return Results.BadRequest("Product price must not be 0 or less");
+    }
     var newProduct = new Product
     {
         Category = productFromBody.Category,

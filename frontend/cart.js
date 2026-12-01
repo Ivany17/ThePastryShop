@@ -66,7 +66,7 @@ async function deleteProductFromTheCart(deleteBtn){
         return;
     }
     const nameOfTheProduct = capitalizeEachWord(cardToDelete.productItem.name);
-    if(!confirm(`Do you really want to delete ${nameOfTheProduct} from your cart?`)){
+    if(!confirm(`Do you really want to delete ${nameOfTheProduct} from the cart?`)){
         return;
     }
     deleteBtn.disabled = true;
@@ -76,7 +76,7 @@ async function deleteProductFromTheCart(deleteBtn){
         });
         loadProductsInTheCart();
         if(deleteResponse.ok){
-            showToastMessage(`${nameOfTheProduct} deleted successfully`);
+            showToastMessage(`${nameOfTheProduct} deleted successfully from the cart`);
         } else {
             showErrorMessage(`${nameOfTheProduct} was not deleted from the cart`, `Failed to remove the item from the cart. The server returned an error with ${deleteResponse.status}`);
         }

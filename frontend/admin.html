@@ -32,7 +32,7 @@
             <input type="text" id="editNameOfTheProduct" placeholder="Change Name Of The Product" aria-label="Change the name of the product">
             <textarea id="editDescriptionOfTheProduct" placeholder="Change Description Of The Product" aria-label="Change the description of the product"></textarea>
             <input type="number" id="editPriceOfTheProduct" placeholder="Change Price Of The Product" aria-label="Change the price of the product">
-            <label for="edit-product-categories">Categories</label>
+            <label for="edit-product-categories">Change categories</label>
             <select id="edit-product-categories" name="categories">
                 <option value="cake">Cake</option>
                 <option value="pastry">Pastry</option>
@@ -45,7 +45,7 @@
     </div>
     <footer id="footer-container"></footer>
 
-    <div id="toastContainer"></div>
+    <div id="toastContainer" aria-live="polite"></div>
 
     <script type="module" src="admin.js"></script>
 </body>

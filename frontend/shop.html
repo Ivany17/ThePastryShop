@@ -10,13 +10,11 @@
 </head>
 <body>
     <header id="header-container"></header>
-        <main>
-            <div id="products-container">
-                
-            </div>
-        </main>
-    <footer id="footer-container"></footer>     
-    <aside id="cart-container">
+    <main>
+        <div id="products-container"></div>
+    </main>
+    <footer id="footer-container"></footer>
+    <aside id="cart-container" aria-label="Cart">
         <div id="containerForTotalPrice"></div>
         <div id="containerForCards"></div>
         <div id="containerForBuyBtn">
@@ -24,8 +22,8 @@
         </div>
     </aside>
 
-    <div id="toastContainer"></div>
-    
+    <div id="toastContainer" aria-live="polite"></div>
+
     <script type="module" src="shop.js"></script>
 </body>
 </html>

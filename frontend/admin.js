@@ -166,6 +166,7 @@ function openEditWindow(editBtn){
     editProductCategories.value = productToEdit.category.toLowerCase(); // To compare two values from drop-down list and from database, where one value can be with the capital letter.
     editPhotoOfTheProduct.value = productToEdit.photoLinks;
     modalOverlay.style.display = 'flex';
+    editNameOfTheProduct.focus();
     currentEditId = productToEdit.id;
 }
 
@@ -257,6 +258,12 @@ saveChangesBtn.addEventListener('click', async () => {
 
 cancelBtn.addEventListener('click', () => {
     closeEditWindow();
+});
+
+document.addEventListener('keydown', (event) => {
+    if(event.key === 'Escape'){
+        closeEditWindow();
+    }
 });
 
 loadAdminProducts();

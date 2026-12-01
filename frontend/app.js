@@ -5,8 +5,8 @@ import { // Thanks to imports, the file can access the functions from `shared.js
     attachAnEventListenerToHeaderBtns
 } from './shared.js';
 
-renderHeader("welcome");
-renderFooter("welcome");
+renderHeader('welcome');
+renderFooter('welcome');
 
 attachAnEventListenerToHeaderBtns((categoryOfHeaderBtn) => {
     if(categoryOfHeaderBtn === ''){
