@@ -213,7 +213,8 @@ addProductBtn.addEventListener('click', async () => {
             productCategories.selectedIndex = 0; // Reset the drop-down list—where the first option equals 0—so that the category is set back to the default for the next product.
             showToastMessage(`${nameOfTheProduct} added successfully to the ${capitalizeEachWord(newProduct.Category)} category`); // At this moment, the form fields have already been cleared, and the object still holds the values.
         } else {
-            showErrorMessage(`${nameOfTheProduct} was not added`, `Failed to add the product. The server returned an error with ${postResponse.status}`);
+            const errorTextFromTheServer = await postResponse.text();
+            showErrorMessage(`${nameOfTheProduct} was not added: ${errorTextFromTheServer}`, `Failed to add the product. The server returned an error with ${postResponse.status}`);
         }
     } catch (error){
         showErrorMessage(`${nameOfTheProduct} was not added. Check if the server is running.`, error);
@@ -247,7 +248,8 @@ saveChangesBtn.addEventListener('click', async () => {
             closeEditWindow();
             showToastMessage(`${nameOfTheProduct} was changed`);
         } else {
-            showErrorMessage(`${nameOfTheProduct} was not changed`, `Failed to change the product. The server returned an error with ${putResponse.status}`);
+            const errorTextFromTheServer = await putResponse.text();
+            showErrorMessage(`${nameOfTheProduct} was not changed: ${errorTextFromTheServer}`, `Failed to change the product. The server returned an error with ${putResponse.status}`);
         }
     } catch (error){
         showErrorMessage(`${nameOfTheProduct} was not changed. Check if the server is running.`, error);

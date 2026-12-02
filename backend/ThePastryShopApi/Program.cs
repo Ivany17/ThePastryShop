@@ -23,23 +23,6 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-string? FindTheErrorInData(ProductFromBody productFromBody)
-{
-    if (productFromBody.Name == "")
-    {
-        return "Product name must not be empty";
-    }
-    if (productFromBody.Description == "")
-    {
-        return "Product description must not be empty";
-    }
-    if (productFromBody.Price <= 0)
-    {
-        return "Product price must not be 0 or less";
-    }
-    return null;
-}
-
 app.UseCors("AllowFrontend");
 
 app.UseHttpsRedirection();
@@ -50,7 +33,7 @@ app.MapGet("/api/products", (AppDbContext dbContext) => Results.Ok(dbContext.Pro
 
 app.MapGet("/api/products/{id}", (AppDbContext dbContext, int id) =>
 {
-    var getOneProduct = dbContext.Products.FirstOrDefault(p => p.Id == id);
+    var getOneProduct = dbContext.Products.FirstOrDefault(product => product.Id == id);
     if (getOneProduct != null)
     {
         return Results.Ok(getOneProduct);
@@ -60,17 +43,10 @@ app.MapGet("/api/products/{id}", (AppDbContext dbContext, int id) =>
 
 app.MapPost("/api/products", async (AppDbContext dbContext, ProductFromBody productFromBody) =>
 {
-    if (productFromBody.Name == "")
+    string? errorMsgOrNull = FindTheErrorInData(productFromBody);
+    if (errorMsgOrNull != null)
     {
-        return Results.BadRequest("Product name must not be empty");
-    }
-    if (productFromBody.Description == "")
-    {
-        return Results.BadRequest("Product description must not be empty");
-    }
-    if (productFromBody.Price <= 0)
-    {
-        return Results.BadRequest("Product price must not be 0 or less");
+        return Results.BadRequest(errorMsgOrNull);
     }
     var newProduct = new Product
     {
@@ -87,7 +63,7 @@ app.MapPost("/api/products", async (AppDbContext dbContext, ProductFromBody prod
 
 app.MapDelete("/api/products/{id}", async (AppDbContext dbContext, int id) =>
 {
-    var deleteOneProduct = dbContext.Products.FirstOrDefault(p => p.Id == id);
+    var deleteOneProduct = dbContext.Products.FirstOrDefault(product => product.Id == id);
     if (deleteOneProduct != null)
     {
         dbContext.Products.Remove(deleteOneProduct);
@@ -99,7 +75,12 @@ app.MapDelete("/api/products/{id}", async (AppDbContext dbContext, int id) =>
 
 app.MapPut("/api/products/{id}", async (AppDbContext dbContext, int id, ProductFromBody productFromBody) =>
 {
-    var editOneProduct = dbContext.Products.FirstOrDefault(p => p.Id == id);
+    string? errorMsgOrNull = FindTheErrorInData(productFromBody);
+    if (errorMsgOrNull != null)
+    {
+        return Results.BadRequest(errorMsgOrNull);
+    }
+    var editOneProduct = dbContext.Products.FirstOrDefault(product => product.Id == id);
     if (editOneProduct != null)
     {
         editOneProduct.Name = productFromBody.Name;
@@ -113,11 +94,24 @@ app.MapPut("/api/products/{id}", async (AppDbContext dbContext, int id, ProductF
     return Results.NotFound();
 });
 
-app.MapGet("/api/cart", () => Results.Ok(cart));
+app.MapGet("/api/cart", (AppDbContext dbContext) =>
+{
+    cart.RemoveAll(cartItem =>
+    {
+        int? productId = cartItem.ProductItem?.Id;
+        return !dbContext.Products.Any(product => product.Id == productId);
+    });
+    foreach (var item in cart)
+    {
+        int? productId = item.ProductItem?.Id;
+        item.ProductItem = dbContext.Products.FirstOrDefault(product => product.Id == productId);
+    }
+    return Results.Ok(cart);
+});
 
 app.MapPost("/api/cart/{id}", (AppDbContext dbContext, int id) =>
 {
-    var productFromTheDatabase = dbContext.Products.FirstOrDefault(p => p.Id == id);
+    var productFromTheDatabase = dbContext.Products.FirstOrDefault(product => product.Id == id);
     if (productFromTheDatabase != null)
     {
         var productCardInTheCart = cart.FirstOrDefault(cartItem => cartItem.ProductItem?.Id == id);
@@ -184,6 +178,28 @@ app.MapDelete("/api/cart/{id}", (int id) => // remove item from the cart
     }
     return Results.NotFound();
 });
+
+string? FindTheErrorInData(ProductFromBody productFromBody)
+{
+    var allowedCategories = new List<string> { "cake", "pastry", "cookie" };
+    if (!allowedCategories.Contains(productFromBody.Category.ToLower()))
+    {
+        return "You must choose the correct category";
+    }
+    if (string.IsNullOrWhiteSpace(productFromBody.Name))
+    {
+        return "Product name must not be empty";
+    }
+    if (string.IsNullOrWhiteSpace(productFromBody.Description))
+    {
+        return "Product description must not be empty";
+    }
+    if (productFromBody.Price <= 0)
+    {
+        return "Product price must not be 0 or less";
+    }
+    return null;
+}
 
 app.Run();
 
