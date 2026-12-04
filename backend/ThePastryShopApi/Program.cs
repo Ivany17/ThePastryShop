@@ -29,8 +29,10 @@ app.UseHttpsRedirection();
 
 List<ProductCardInTheCart> cart = new List<ProductCardInTheCart> { };
 
+// Return the list of all products from the database.
 app.MapGet("/api/products", (AppDbContext dbContext) => Results.Ok(dbContext.Products));
 
+// Return one product from the database by its `id`; if no such product exists, return a 404 error.
 app.MapGet("/api/products/{id}", (AppDbContext dbContext, int id) =>
 {
     var getOneProduct = dbContext.Products.FirstOrDefault(product => product.Id == id);
@@ -41,9 +43,10 @@ app.MapGet("/api/products/{id}", (AppDbContext dbContext, int id) =>
     return Results.NotFound();
 });
 
+// Clean and validate the data from the frontend; if it is valid, create the product in the database and return it; otherwise, respond with a 400 error.
 app.MapPost("/api/products", async (AppDbContext dbContext, ProductFromBody productFromBody) =>
 {
-    string? errorMsgOrNull = FindTheErrorInData(productFromBody);
+    string? errorMsgOrNull = FindErrorAndCleanFrontendData(productFromBody);
     if (errorMsgOrNull != null)
     {
         return Results.BadRequest(errorMsgOrNull);
@@ -57,25 +60,27 @@ app.MapPost("/api/products", async (AppDbContext dbContext, ProductFromBody prod
         Price = productFromBody.Price,
     };
     dbContext.Products.Add(newProduct);
-    await dbContext.SaveChangesAsync(); //to save the changes, that accumulate in memory, into the database
+    await dbContext.SaveChangesAsync(); // `SaveChangesAsync` saves the product prepared by `Add` to the database.
     return Results.Ok(newProduct);
 });
 
+// Remove a product from the database by its `id` and return the deleted product; if no such product exists, respond with a 404 error.
 app.MapDelete("/api/products/{id}", async (AppDbContext dbContext, int id) =>
 {
-    var deleteOneProduct = dbContext.Products.FirstOrDefault(product => product.Id == id);
-    if (deleteOneProduct != null)
+    var removeOneProduct = dbContext.Products.FirstOrDefault(product => product.Id == id);
+    if (removeOneProduct != null)
     {
-        dbContext.Products.Remove(deleteOneProduct);
+        dbContext.Products.Remove(removeOneProduct);
         await dbContext.SaveChangesAsync();
-        return Results.Ok(deleteOneProduct);
+        return Results.Ok(removeOneProduct);
     }
     return Results.NotFound();
 });
 
+// Clean and validate the data from the frontend; if it is valid, edit the product in the database and return it; otherwise, respond with a 400 error; if no such product exists, respond with a 404 error.
 app.MapPut("/api/products/{id}", async (AppDbContext dbContext, int id, ProductFromBody productFromBody) =>
 {
-    string? errorMsgOrNull = FindTheErrorInData(productFromBody);
+    string? errorMsgOrNull = FindErrorAndCleanFrontendData(productFromBody);
     if (errorMsgOrNull != null)
     {
         return Results.BadRequest(errorMsgOrNull);
@@ -94,6 +99,7 @@ app.MapPut("/api/products/{id}", async (AppDbContext dbContext, int id, ProductF
     return Results.NotFound();
 });
 
+// Remove cards from the cart for products that are no longer in the database, update the data in the remaining cards based on the database, and return the cart.
 app.MapGet("/api/cart", (AppDbContext dbContext) =>
 {
     cart.RemoveAll(cartItem =>
@@ -101,14 +107,15 @@ app.MapGet("/api/cart", (AppDbContext dbContext) =>
         int? productId = cartItem.ProductItem?.Id;
         return !dbContext.Products.Any(product => product.Id == productId);
     });
-    foreach (var item in cart)
+    foreach (var cartItem in cart)
     {
-        int? productId = item.ProductItem?.Id;
-        item.ProductItem = dbContext.Products.FirstOrDefault(product => product.Id == productId);
+        int? productId = cartItem.ProductItem?.Id;
+        cartItem.ProductItem = dbContext.Products.FirstOrDefault(product => product.Id == productId);
     }
     return Results.Ok(cart);
 });
 
+// Add a product from the database to the cart using its `id`; if the card for this product already exists, increment its quantity by one; otherwise, create a new card; if the product does not exist in the database, return a 404 error.
 app.MapPost("/api/cart/{id}", (AppDbContext dbContext, int id) =>
 {
     var productFromTheDatabase = dbContext.Products.FirstOrDefault(product => product.Id == id);
@@ -121,21 +128,22 @@ app.MapPost("/api/cart/{id}", (AppDbContext dbContext, int id) =>
         }
         else
         {
-            productCardInTheCart = new ProductCardInTheCart // so that the variable after the if/else always contains a card, not null
+            productCardInTheCart = new ProductCardInTheCart // The `productCardInTheCart` receives a new product card, so it is not `null` after the if/else.
             {
                 ProductItem = productFromTheDatabase,
                 Quantity = 1,
                 AddedAt = DateTime.Now,
                 IsSelected = false,
             };
-            cart.Add(productCardInTheCart); // the product is now in the cart, but not in the database, so SaveChangesAsync() is not needed
+            cart.Add(productCardInTheCart); // The `cart` is a list, while `SaveChangesAsync` is only needed for the database.
         }
         return Results.Ok(productCardInTheCart);
     }
     return Results.NotFound();
 });
 
-app.MapPut("/api/cart/{id}", (int id, UpdateQuantityRequest quantityRequest) => // change the quantity of items in the cart
+// Change the quantity of the unit in the product card in the cart; however, if the quantity is less than one, it rejects the request and the quantity remains unchanged.
+app.MapPut("/api/cart/{id}", (int id, UpdateQuantityRequest quantityRequest) =>
 {
     var updateCardInTheCart = cart.FirstOrDefault(cartItem => cartItem.ProductItem?.Id == id);
     if (updateCardInTheCart != null)
@@ -144,14 +152,14 @@ app.MapPut("/api/cart/{id}", (int id, UpdateQuantityRequest quantityRequest) => 
         {
             return Results.BadRequest("Quantity must be at least 1");
         }
-
         updateCardInTheCart.Quantity = quantityRequest.UpdateQuantity;
         return Results.Ok(updateCardInTheCart);
     }
     return Results.NotFound();
 });
 
-app.MapPut("/api/cart/{id}/checkbox", (int id, UpdateSelectedRequest selectedRequest) => // selected product card checkbox in the cart
+// Take a value from the checkbox on the frontend and write it to `IsSelected` of the product card in the cart.
+app.MapPut("/api/cart/{id}/checkbox", (int id, UpdateSelectedRequest selectedRequest) =>
 {
     var selectCardInTheCart = cart.FirstOrDefault(cartItem => cartItem.ProductItem?.Id == id);
     if (selectCardInTheCart != null)
@@ -162,13 +170,15 @@ app.MapPut("/api/cart/{id}/checkbox", (int id, UpdateSelectedRequest selectedReq
     return Results.NotFound();
 });
 
-app.MapDelete("/api/cart/checked", () => // removing all selected items from the cart after clicking the "Buy" button and simulating a purchase
+// Remove all selected cards from the cart after the "Buy" button is clicked, simulating a purchase.
+app.MapDelete("/api/cart/checked", () =>
 {
     cart.RemoveAll(cartItem => cartItem.IsSelected);
     return Results.Ok(cart);
 });
 
-app.MapDelete("/api/cart/{id}", (int id) => // remove item from the cart
+// Remove one card from the cart by its `id`.
+app.MapDelete("/api/cart/{id}", (int id) =>
 {
     var deleteCardFromTheCart = cart.FirstOrDefault(cartItem => cartItem.ProductItem?.Id == id);
     if (deleteCardFromTheCart != null)
@@ -179,12 +189,21 @@ app.MapDelete("/api/cart/{id}", (int id) => // remove item from the cart
     return Results.NotFound();
 });
 
+// Cleans the name, description, and category; `null` becomes an empty string so that `Trim()` does not fail and the validation rejects it later.
+void CleanTheFrontendData(ProductFromBody productFromBody)
+{
+    productFromBody.Name = productFromBody.Name?.Trim() ?? "";
+    productFromBody.Description = productFromBody.Description?.Trim() ?? "";
+    productFromBody.Category = productFromBody.Category?.ToLower().Trim() ?? "";
+}
+
+// Validates the category, name, description, and price; it does not make any changes and returns the text of the first error found, or `null` if there are no errors.
 string? FindTheErrorInData(ProductFromBody productFromBody)
 {
     var allowedCategories = new List<string> { "cake", "pastry", "cookie" };
-    if (!allowedCategories.Contains(productFromBody.Category.ToLower()))
+    if (!allowedCategories.Contains(productFromBody.Category))
     {
-        return "You must choose the correct category";
+        return $"You must choose the correct category: {string.Join(", ", allowedCategories)}";
     }
     if (string.IsNullOrWhiteSpace(productFromBody.Name))
     {
@@ -201,6 +220,13 @@ string? FindTheErrorInData(ProductFromBody productFromBody)
     return null;
 }
 
+// Since the validation expects already cleaned values, the function first cleans the data and then checks it.
+string? FindErrorAndCleanFrontendData(ProductFromBody productFromBody)
+{
+    CleanTheFrontendData(productFromBody);
+    return FindTheErrorInData(productFromBody);
+}
+
 app.Run();
 
 public class ProductFromBody
@@ -212,12 +238,14 @@ public class ProductFromBody
     public decimal Price { get; set; }
 }
 
-public class UpdateQuantityRequest // to increase or decrease the number of product items in the cart
+// New quantity of items in the product card in the cart from the frontend.
+public class UpdateQuantityRequest
 {
     public int UpdateQuantity { get; set; }
 }
 
-public class UpdateSelectedRequest // selected product card checkbox in the cart
+// The current state of the checkbox from the product card in the cart sent by the frontend.
+public class UpdateSelectedRequest
 {
     public bool IsSelected { get; set; }
 }

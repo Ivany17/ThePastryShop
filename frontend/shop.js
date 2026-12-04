@@ -21,7 +21,7 @@ import {
 
 let listOfShopProducts;
 let currentShopProductsByCategory; // Stores the current list of products in certain category.
-const queryString = window.location.search; // Get queryString - the part of address with "?" and further.
+const queryString = window.location.search; // Get `queryString`, that is the part of address with "?" and further.
 const params = new URLSearchParams(queryString); // Make the object from the string.
 const categoryParam = params.get('category'); // Get the value from the category to filter by category.
 const shopProductsContainer = document.getElementById('products-container');
@@ -34,7 +34,7 @@ const searchShopProducts = document.getElementById('searchProducts');
 launchTheCart();
 
 searchShopProducts.addEventListener('input', () => {
-    if(!currentShopProductsByCategory){ // If the list of products fails to load for any reason, the `return` prevents .filter from being called on undefined.
+    if(!currentShopProductsByCategory){ // If the list of products fails to load for any reason, the `return` prevents `.filter` from being called on `undefined`.
         return;
     }
     const filteredByName = currentShopProductsByCategory.filter(product => product.name.toLowerCase().includes(removeExtraSpaces(searchShopProducts.value.toLowerCase()))); // Search only in certain category.
@@ -74,7 +74,7 @@ async function addProductToTheCart(addBtn){
     const nameOfTheProduct = capitalizeEachWord(productToAdd.name);
     try {
         const postResponse = await fetch(`${serverAddress}/api/cart/${addBtn.dataset.id}`, { method: 'POST' }); // To add the product in the cart on the server.
-        loadProductsInTheCart(); // A function from cart.js that runs after any reply from the server, successful or not, so that the cart on the screen always matches the server data.
+        loadProductsInTheCart(); // The function from `cart.js` that runs after any reply from the server, successful or not, so that the cart on the screen always matches the server data.
         if(postResponse.ok){
             showToastMessage(`${nameOfTheProduct} was added to the cart`);
         } else {
@@ -85,7 +85,7 @@ async function addProductToTheCart(addBtn){
     }
 }
 
-shopProductsContainer.addEventListener('click', (event) => { // A single event handler on a persistent container works for all buttons—even those created later—so it does not need to be re-attached after every re-render of the list.
+shopProductsContainer.addEventListener('click', (event) => { // A single event handler on a persistent container works for all buttons—even those created later, so it doesn't need to be re-attached after every re-render of the list.
     const addBtn = event.target.closest('.addBtn');
     if(addBtn === null){
         return;
@@ -97,7 +97,7 @@ const errorLoadingProductsMessage = `We couldn't load the products. Please try a
 async function loadProducts(){
     try {
         const getResponse = await fetch(`${serverAddress}/api/products`);
-        if(!getResponse.ok){ // Catch only handles an unreachable server, so a server error response is stopped here before it is read as a list.
+        if(!getResponse.ok){ // An unreachable server is handled by `catch`, so a server error response is stopped here before it is read as a list.
             shopProductsContainer.innerHTML = errorLoadingProductsMessage;
             console.error(`Failed to load the products. The server returned an error with ${getResponse.status}`);
             return;

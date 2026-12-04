@@ -24,7 +24,7 @@ const copyrightHTML = '<p>&copy; Charodiya, 2026</p>';
 
 const searchProductsFieldHTML = '<input type="search" id="searchProducts" aria-label="Search products">';
 
-export function renderHeader(page){ // With export, a file can make functions and variables accessible so that other files can use them. Without export, everything remains inside the file.
+export function renderHeader(page){ // With `export`, a file can make functions and variables accessible so that other files can use them. Without `export`, everything remains inside the file.
     const header = document.getElementById('header-container');
     let headerHTML = logoHTML;
     switch(page){
@@ -53,7 +53,7 @@ export function renderFooter(page){
     footerHTML += addressHTML;
     footerHTML += copyrightHTML;
     switch(page){
-        case 'welcome': // Remove "break" from "welcome" because it has the same code with "shop".
+        case 'welcome': // In this case, `break` is omitted because `welcome` has the same code as `shop`.
         case 'shop':
             footerHTML += '<a href="admin.html">To Admin</a>';
             break;
@@ -82,14 +82,14 @@ export function showToastMessage(textMessage){
 export function capitalizeEachWord(phrase){
     return phrase
         .toLowerCase()
-        .trim() // trim() that removes extra spaces before and after a text should be used before the phrase is split; otherwise, these extra spaces will cause the code to fail.
-        .split(/\s+/) // A regular expression (regex) pattern that treats one or more spaces within a phrase as a single separator; otherwise, these extra spaces inside a phrase will cause the code to fail.
+        .trim() // Use `trim()` before the phrase is split to remove extra spaces before and after a text; otherwise, these extra spaces will cause the code to fail.
+        .split(/\s+/) // Use a regular expression (regex) pattern that treats one or more spaces within a phrase as a single separator; otherwise, these extra spaces inside a phrase will cause the code to fail.
         .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(' '); // If the string is empty, `word.charAt(0)` returns an empty string, on which `toUpperCase()` can be used, unlike word[0], which would break the code.
+        .join(' '); // If the string is empty, `word.charAt(0)` returns an empty string, on which `toUpperCase()` can be used, unlike `word[0]`, which would break the code.
 }
 
 export function removeExtraSpaces(phrase){
-    return phrase.trim().replace(/\s+/g, ' '); // Remove extra spaces in the middle using .replace and at the beginning and at the end of a phrase using trim(), to prevent data containing extra spaces from reaching the server.
+    return phrase.trim().replace(/\s+/g, ' '); // Remove extra spaces in the middle using `replace()` and at the beginning and at the end of a phrase using `trim()`, to prevent data containing extra spaces from reaching the server.
 }
 
 export function hasTheFormEmptyFields(filledForm){
@@ -98,7 +98,7 @@ export function hasTheFormEmptyFields(filledForm){
 
 // Returns a price as text for display only, so that every price in the project looks the same and the format can be changed in one place.
 export function showPriceWithTwoDecimalPlaces(price){
-    return price.toFixed(2); // Rounds the number to remove floating-point "tails" like 299.96999999999997, and returns text with exactly two digits after the decimal point.
+    return price.toFixed(2); // Round the number using `.toFixed()` to remove floating-point "tails" like 299.96999999999997, and return text with exactly two digits after the decimal point.
 }
 
 export function showErrorMessage(toastErrorMsg, consoleErrorMsg){
@@ -107,7 +107,7 @@ export function showErrorMessage(toastErrorMsg, consoleErrorMsg){
 }
 
 export function getButtonId(button){
-    return parseInt(button.dataset.id, 10); // To prevent parseInt from having to guess the number system, the number 10 after the comma indicates that this is definitely a decimal number.
+    return parseInt(button.dataset.id, 10); // To prevent `parseInt` from having to guess the number system, the number `10` after the comma indicates that this is definitely a decimal number.
 }
 
 // Attaches one click handler to the `<nav>` instead of one handler per button.
@@ -152,7 +152,7 @@ function replaceSingleQuote(text){
     return text.replaceAll(`'`, '&#39;');
 }
 
-// A function that combines the five escape functions into a chain and invokes them in the correct order to escape text before inserting it into innerHTML.
+// A function that combines the five escape functions into a chain and invokes them in the correct order to escape text before inserting it into `innerHTML`.
 export function safeHTMLcodes(text){
     const ampersand = replaceAmpersand(text);
     const leftAngleBracket = replaceLeftAngleBracket(ampersand);

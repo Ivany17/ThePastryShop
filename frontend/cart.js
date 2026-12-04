@@ -39,9 +39,9 @@ async function changeProductQuantity(quantityBtn){
         return;
     }
     const changeInQuantity = quantityBtn.classList.contains('plusBtn') ? 1 : -1;
-    const newQuantity = cardWithQuantity.quantity + changeInQuantity; // The variable holds the current quantity of the item plus change in quantity, without changing the quantity in the item card.
+    const newQuantity = cardWithQuantity.quantity + changeInQuantity; // The variable holds the current quantity of the product plus change in quantity, without changing the quantity in the product card.
     const changedQuantity = { // We store a number of quantity in an object so that the server can work with it.
-        UpdateQuantity: newQuantity, // UpdateQuantity from class UpdateQuantityRequest in Program.cs.
+        UpdateQuantity: newQuantity, // The property `UpdateQuantity` is from the class `UpdateQuantityRequest` in `Program.cs`.
     };
     quantityBtn.disabled = true; // Disables the button to prevent sending new requests before the previous one has been processed.
     try {
@@ -52,7 +52,7 @@ async function changeProductQuantity(quantityBtn){
         });
         await loadProductsInTheCart(); // `changeProductQuantity` waits for the cart to load and re-render, ensuring that the error message `somethingWentWrongPhrase` appears only after that.
         if(!putResponseBtn.ok){
-            showErrorMessage(somethingWentWrongPhrase, `Failed to change the quantity of the item in the cart. The server returned an error with ${putResponseBtn.status}`);
+            showErrorMessage(somethingWentWrongPhrase, `Failed to change the quantity of the product in the cart. The server returned an error with ${putResponseBtn.status}`);
         }
     } catch (error){
         showErrorMessage(somethingWentWrongPhrase, error);
@@ -78,7 +78,7 @@ async function deleteProductFromTheCart(deleteBtn){
         if(deleteResponse.ok){
             showToastMessage(`${nameOfTheProduct} deleted successfully from the cart`);
         } else {
-            showErrorMessage(`${nameOfTheProduct} was not deleted from the cart`, `Failed to remove the item from the cart. The server returned an error with ${deleteResponse.status}`);
+            showErrorMessage(`${nameOfTheProduct} was not deleted from the cart`, `Failed to remove the product from the cart. The server returned an error with ${deleteResponse.status}`);
         }
     } catch (error){
         showErrorMessage(somethingWentWrongPhrase, error);
@@ -96,13 +96,13 @@ containerForCards.addEventListener('click', (event) => { // A single handler on 
     }
 });
 
-containerForCards.addEventListener('change', async (event) => { // 'change' is an event that triggers when a checkbox is checked or unchecked.
+containerForCards.addEventListener('change', async (event) => { // The event `change` triggers when a checkbox is checked or unchecked.
     const checkedCheckboxInTheCart = event.target.closest('.checkedProductInTheCart');
     if(checkedCheckboxInTheCart === null){
         return;
     }
     const checkboxStateObject = { // We store a true/false value in an object so that the server can work with it.
-        IsSelected: checkedCheckboxInTheCart.checked, // IsSelected from class UpdateSelectedRequest in Program.cs.
+        IsSelected: checkedCheckboxInTheCart.checked, // The property `IsSelected` is from the class `UpdateSelectedRequest` in `Program.cs`.
     };
     try {
         const putResponseChecked = await fetch(`${serverAddress}/api/cart/${checkedCheckboxInTheCart.dataset.id}/checkbox`, {
@@ -116,7 +116,7 @@ containerForCards.addEventListener('change', async (event) => { // 'change' is a
     } catch (error){
         showErrorMessage(somethingWentWrongPhrase, error);
     }
-    loadProductsInTheCart(); // Placed after try/catch so it always runs: the browser toggles the checkbox itself before the server replies, so the cart must be redrawn from the server data even if the request failed.
+    loadProductsInTheCart(); // Placed after `try/catch` so it always runs: the browser toggles the checkbox itself before the server replies, so the cart must be redrawn from the server data even if the request failed.
 });
 
 buyBtn.addEventListener('click', async () => {
@@ -141,7 +141,7 @@ const errorLoadingCartMessage = `We couldn't load the cart. Please try again lat
 export async function loadProductsInTheCart(){
     try {
         const getCartResponse = await fetch(`${serverAddress}/api/cart`);
-        if(!getCartResponse.ok){ // Catch only handles an unreachable server, so a server error response is stopped here before it is read as a list.
+        if(!getCartResponse.ok){ // An unreachable server is handled by `catch`, so a server error response is stopped here before it is read as a list.
             renderCartAfterLoadingError();
             console.error(`Failed to load the cart. The server returned an error with ${getCartResponse.status}`);
             return;
@@ -152,7 +152,7 @@ export async function loadProductsInTheCart(){
         const listOfSelectedCards = findTheSelectedCards(cartData);
         const totalPriceOfSelectedCards = sumThePricesInTheCart(listOfSelectedCards);
         buyBtn.textContent = `Buy for ${showPriceWithTwoDecimalPlaces(totalPriceOfSelectedCards)} ₴`;
-        buyBtn.disabled = (listOfSelectedCards.length === 0); // If no cards are selected, the condition becomes true, which makes the button inactive — since the `disabled` property itself relies on `true`/`false` conditions.
+        buyBtn.disabled = (listOfSelectedCards.length === 0); // If no cards are selected, the condition becomes true, which makes the button inactive, since the `disabled` property itself relies on `true`/`false` conditions.
     } catch (error){
         renderCartAfterLoadingError();
         console.error(error);
@@ -200,9 +200,9 @@ function renderProductsInTheCart(listOfCards, sumOfProductPrices){
 }
 
 function sumThePricesInTheCart(cardsInTheCart){
-    return cardsInTheCart.reduce((sumOfPrices, card) => {return sumOfPrices + card.productItem.price * card.quantity;}, 0);
+    return cardsInTheCart.reduce((sumOfPrices, cardInTheCart) => {return sumOfPrices + cardInTheCart.productItem.price * cardInTheCart.quantity;}, 0);
 }
 
 function findTheSelectedCards(cardsInTheCart){
-    return cardsInTheCart.filter(card => card.isSelected);
+    return cardsInTheCart.filter(cardInTheCart => cardInTheCart.isSelected);
 }

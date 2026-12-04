@@ -17,7 +17,7 @@ import { // Thanks to imports, the file can access the functions and variables f
 
 let currentEditId;
 let listOfAdminProducts;
-let currentAdminProductsByCategory; // Stores the current list of products in certain category.
+let currentAdminProductsByCategory; // Stores the current list of products in a certain category.
 let currentCategory = null; // Stores the selected category. After adding, editing, or deleting a product, the user remains in the current category. `null` indicates that no specific category has been selected.
 const adminProductsContainer = document.getElementById('products-container');
 const inputNameOfTheProduct = document.getElementById('inputNameOfTheProduct');
@@ -62,7 +62,7 @@ attachAnEventListenerToHeaderBtns((categoryOfHeaderBtn) => {
 
 // It is called from the search handler and the `loadAdminProducts` function, and it filters the list based on the search field value so that the screen matches the field after the data is updated.
 function filterAndShowByName(){
-    if(!currentAdminProductsByCategory){ // If the list of products fails to load for any reason, the `return` prevents .filter from being called on undefined.
+    if(!currentAdminProductsByCategory){ // If the list of products fails to load for any reason, the `return` prevents `.filter` from being called on `undefined`.
         return;
     }
     const filteredByName = currentAdminProductsByCategory.filter(product => product.name.toLowerCase().includes(removeExtraSpaces(searchAdminProducts.value.toLowerCase())));
@@ -86,7 +86,7 @@ function showFilteredProductsByCategory(category){
 async function loadAdminProducts(){
     try {
         const getResponse = await fetch(`${serverAddress}/api/products`);
-        if(!getResponse.ok){ // Catch only handles an unreachable server, so a server error response is stopped here before it is read as a list.
+        if(!getResponse.ok){ // An unreachable server is handled by `catch`, so a server error response is stopped here before it is read as a list.
             adminProductsContainer.innerHTML = 'Failed to load products. The server returned an error.';
             console.error(`Failed to load the products. The server returned an error with ${getResponse.status}`);
             return;
@@ -163,7 +163,7 @@ function openEditWindow(editBtn){
     editNameOfTheProduct.value = productToEdit.name;
     editDescriptionOfTheProduct.value = productToEdit.description;
     editPriceOfTheProduct.value = productToEdit.price;
-    editProductCategories.value = productToEdit.category.toLowerCase(); // To compare two values from drop-down list and from database, where one value can be with the capital letter.
+    editProductCategories.value = productToEdit.category.toLowerCase(); // To compare two values from the drop-down list and from database, where one value can be with the capital letter.
     editPhotoOfTheProduct.value = productToEdit.photoLinks;
     modalOverlay.style.display = 'flex';
     editNameOfTheProduct.focus();
@@ -174,7 +174,7 @@ function closeEditWindow(){
     modalOverlay.style.display = 'none'; // Hide the modal window.
 }
 
-adminProductsContainer.addEventListener('click', (event) => { // A single event handler on a persistent container works for all buttons—even those created later—so it does not need to be re-attached after every re-render of the list.
+adminProductsContainer.addEventListener('click', (event) => { // A single event handler on a persistent container works for all buttons—even those created later, so it doesn't need to be re-attached after every re-render of the list.
     const removeBtn = event.target.closest('.removeBtn');
     const editBtn = event.target.closest('.editBtn');
     if(removeBtn){
@@ -186,7 +186,7 @@ adminProductsContainer.addEventListener('click', (event) => { // A single event 
 
 addProductBtn.addEventListener('click', async () => {
     const newProduct = {
-        Name: removeExtraSpaces(inputNameOfTheProduct.value), // From shared.js to prevent data containing extra spaces from reaching the server.
+        Name: removeExtraSpaces(inputNameOfTheProduct.value), // The function `removeExtraSpaces` from `shared.js` prevents data, containing extra spaces, from reaching the server.
         Category: productCategories.value,
         Description: removeExtraSpaces(inputDescriptionOfTheProduct.value),
         Price: parseFloat(inputPriceOfTheProduct.value),
@@ -206,14 +206,14 @@ addProductBtn.addEventListener('click', async () => {
         });
         loadAdminProducts();
         if(postResponse.ok){ // Clear form fields and display a toast message only if the response from the server is successful. Therefore, in the event of an error, the form remains filled out, and the administrator can correct the data.
-            inputNameOfTheProduct.value = ''; // Clearing the field after sending data to the server.
+            inputNameOfTheProduct.value = ''; // Clear the field after sending data to the server.
             inputDescriptionOfTheProduct.value = '';
             inputPriceOfTheProduct.value = '';
-            inputPhotoOfTheProduct.value = ''; // Clearing the plain text, not the array that is created within the object.
-            productCategories.selectedIndex = 0; // Reset the drop-down list—where the first option equals 0—so that the category is set back to the default for the next product.
+            inputPhotoOfTheProduct.value = ''; // Clear the plain text, not the array that is created within the object.
+            productCategories.selectedIndex = 0; // Reset the drop-down list, where the first option equals 0, so that the category is set back to the default for the next product.
             showToastMessage(`${nameOfTheProduct} added successfully to the ${capitalizeEachWord(newProduct.Category)} category`); // At this moment, the form fields have already been cleared, and the object still holds the values.
         } else {
-            const errorTextFromTheServer = await postResponse.text();
+            const errorTextFromTheServer = await postResponse.json();
             showErrorMessage(`${nameOfTheProduct} was not added: ${errorTextFromTheServer}`, `Failed to add the product. The server returned an error with ${postResponse.status}`);
         }
     } catch (error){
@@ -248,7 +248,7 @@ saveChangesBtn.addEventListener('click', async () => {
             closeEditWindow();
             showToastMessage(`${nameOfTheProduct} was changed`);
         } else {
-            const errorTextFromTheServer = await putResponse.text();
+            const errorTextFromTheServer = await putResponse.json();
             showErrorMessage(`${nameOfTheProduct} was not changed: ${errorTextFromTheServer}`, `Failed to change the product. The server returned an error with ${putResponse.status}`);
         }
     } catch (error){
