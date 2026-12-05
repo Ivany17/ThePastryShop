@@ -60,37 +60,37 @@ async function changeProductQuantity(quantityBtn){
     }
 }
 
-async function deleteProductFromTheCart(deleteBtn){
-    const cardToDelete = findTheCardById(deleteBtn);
-    if(cardToDelete === undefined){
+async function removeProductFromTheCart(removeBtn){
+    const cardToRemove = findTheCardById(removeBtn);
+    if(cardToRemove === undefined){
         return;
     }
-    const nameOfTheProduct = capitalizeEachWord(cardToDelete.productItem.name);
-    if(!confirm(`Do you really want to delete ${nameOfTheProduct} from the cart?`)){
+    const nameOfTheProduct = capitalizeEachWord(cardToRemove.productItem.name);
+    if(!confirm(`Do you really want to remove ${nameOfTheProduct} from the cart?`)){
         return;
     }
-    deleteBtn.disabled = true;
+    removeBtn.disabled = true;
     try {
-        const deleteResponse = await fetch(`${serverAddress}/api/cart/${deleteBtn.dataset.id}`, {
+        const removeResponse = await fetch(`${serverAddress}/api/cart/${removeBtn.dataset.id}`, {
             method: 'DELETE',
         });
         loadProductsInTheCart();
-        if(deleteResponse.ok){
-            showToastMessage(`${nameOfTheProduct} deleted successfully from the cart`);
+        if(removeResponse.ok){
+            showToastMessage(`${nameOfTheProduct} removed successfully from the cart`);
         } else {
-            showErrorMessage(`${nameOfTheProduct} was not deleted from the cart`, `Failed to remove the product from the cart. The server returned an error with ${deleteResponse.status}`);
+            showErrorMessage(`${nameOfTheProduct} was not removed from the cart`, `Failed to remove the product from the cart. The server returned an error with ${removeResponse.status}`);
         }
     } catch (error){
         showErrorMessage(somethingWentWrongPhrase, error);
-        deleteBtn.disabled = false;
+        removeBtn.disabled = false;
     }
 }
 
 containerForCards.addEventListener('click', (event) => { // A single handler on the container—since the click event bubbles up from the button—means there's no need to reattach handlers to the buttons every time the cards are re-rendered.
-    const deleteBtn = event.target.closest('.deleteBtn');
+    const removeBtn = event.target.closest('.removeBtn');
     const quantityBtn = event.target.closest('.minusBtn, .plusBtn');
-    if(deleteBtn){
-        deleteProductFromTheCart(deleteBtn);
+    if(removeBtn){
+        removeProductFromTheCart(removeBtn);
     } else if(quantityBtn){
         changeProductQuantity(quantityBtn);
     }
@@ -122,14 +122,14 @@ containerForCards.addEventListener('change', async (event) => { // The event `ch
 buyBtn.addEventListener('click', async () => {
     buyBtn.disabled = true;
     try {
-        const deleteSelectedResponse = await fetch(`${serverAddress}/api/cart/checked`, {
+        const buySelectedResponse = await fetch(`${serverAddress}/api/cart/checked`, {
             method: 'DELETE',
         });
         loadProductsInTheCart();
-        if(deleteSelectedResponse.ok){
+        if(buySelectedResponse.ok){
             showToastMessage('Your purchase is successful');
         } else {
-            showErrorMessage(somethingWentWrongPhrase, `Failed to complete the purchase. The server returned an error with ${deleteSelectedResponse.status}`);
+            showErrorMessage(somethingWentWrongPhrase, `Failed to complete the purchase. The server returned an error with ${buySelectedResponse.status}`);
         }
     } catch (error){
         showErrorMessage(somethingWentWrongPhrase, error);
@@ -179,13 +179,13 @@ function renderProductsInTheCart(listOfCards, sumOfProductPrices){
         const idOfTheProduct = productInTheCard.id;
         const checkInTag = cardInTheCart.isSelected ? 'checked' : ''; // The `checked` attribute is used so that a checkbox appears with a checkmark.
         const disabledInTag = cardInTheCart.quantity === 1 ? 'disabled' : ''; // The `disabled` attribute is added to the minus button at quantity 1, so a request that the server would reject (quantity below 1) is never sent.
-        // The checkbox is wrapped in a `label` and the plus, minus and Delete buttons have an `aria-label`, so that a screen reader can announce which product each of them belongs to.
+        // The checkbox is wrapped in a `label` and the plus, minus and Remove buttons have an `aria-label`, so that a screen reader can announce which product each of them belongs to.
         return `
             <div class="product-card-in-the-cart">
                 <label>
                     <input type="checkbox" class="checkedProductInTheCart" data-id="${idOfTheProduct}" ${checkInTag}> Select ${nameOfProductForHTML} for purchase
                 </label>
-                <button class="deleteBtn" data-id="${idOfTheProduct}" aria-label="Delete ${nameOfProductForHTML} from the cart">Delete</button>
+                <button class="removeBtn" data-id="${idOfTheProduct}" aria-label="Remove ${nameOfProductForHTML} from the cart">Remove</button>
                 <h3>${nameOfProductForHTML}</h3>
                 <p>${safeHTMLcodes(capitalizeEachWord(productInTheCard.category))}</p>
                 <p>${safeHTMLcodes(productInTheCard.description)}</p>

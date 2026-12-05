@@ -12,7 +12,8 @@ import { // Thanks to imports, the file can access the functions and variables f
     showErrorMessage,
     safeHTMLcodes,
     attachAnEventListenerToHeaderBtns,
-    sortFromNewToOld
+    sortFromNewToOld,
+    createStringForTheToast
 } from './shared.js';
 
 let currentEditId;
@@ -114,14 +115,14 @@ function renderAdminProducts(productsArray){
     }
     const productsHTML = productsArray.map(product => { // Capitalize first letter in every word in name and category for display only (the product data doesn't change).
         const nameOfProductForHTML = safeHTMLcodes(capitalizeEachWord(product.name));
-        // The Remove and Edit buttons have an `aria-label` so that a screen reader can announce which product the button belongs to.
+        // The Delete and Edit buttons have an `aria-label` so that a screen reader can announce which product the button belongs to.
         return `
             <div class="product-card">
                 <h3>${nameOfProductForHTML}</h3>
                 <p>${safeHTMLcodes(capitalizeEachWord(product.category))}</p>
                 <p>${safeHTMLcodes(product.description)}</p>
                 <p>${showPriceWithTwoDecimalPlaces(product.price)} ₴</p>
-                <button class="removeBtn" data-id="${product.id}" aria-label="Remove ${nameOfProductForHTML} from the list">Remove</button>
+                <button class="deleteBtn" data-id="${product.id}" aria-label="Delete ${nameOfProductForHTML} from the list">Delete</button>
                 <button class="editBtn" data-id="${product.id}" aria-label="Edit ${nameOfProductForHTML}">Edit</button>
             </div>
         `;
@@ -129,29 +130,29 @@ function renderAdminProducts(productsArray){
     adminProductsContainer.innerHTML = productsHTML;
 }
 
-async function removeProduct(removeBtn){
-    const productToRemove = findProductById(listOfAdminProducts, removeBtn);
-    if(productToRemove === undefined){ // If `productToRemove` is not found in the list, the function returns before reaching `confirm` and the request, to avoid working with `undefined`.
+async function deleteProduct(deleteBtn){
+    const productToDelete = findProductById(listOfAdminProducts, deleteBtn);
+    if(productToDelete === undefined){ // If `productToDelete` is not found in the list, the function returns before reaching `confirm` and the request, to avoid working with `undefined`.
         return;
     }
-    const nameOfTheProduct = capitalizeEachWord(productToRemove.name);
-    if(!confirm(`Do you really want to remove ${nameOfTheProduct}?`)){
+    const nameOfTheProduct = capitalizeEachWord(productToDelete.name);
+    if(!confirm(`Do you really want to delete ${nameOfTheProduct}?`)){
         return;
     }
-    removeBtn.disabled = true;
+    deleteBtn.disabled = true;
     try {
-        const removeResponse = await fetch(`${serverAddress}/api/products/${removeBtn.dataset.id}`, {
+        const deleteResponse = await fetch(`${serverAddress}/api/products/${deleteBtn.dataset.id}`, {
             method: 'DELETE',
         });
         loadAdminProducts();
-        if(removeResponse.ok){
-            showToastMessage(`${nameOfTheProduct} removed successfully`);
+        if(deleteResponse.ok){
+            showToastMessage(`${nameOfTheProduct} deleted successfully`);
         } else {
-            showErrorMessage(`${nameOfTheProduct} was not removed`, `Failed to remove the product. The server returned an error with ${removeResponse.status}`);
+            showErrorMessage(`${nameOfTheProduct} was not deleted`, `Failed to delete the product. The server returned an error with ${deleteResponse.status}`);
         }
     } catch (error){
-        showErrorMessage(`${nameOfTheProduct} was not removed. Check if the server is running.`, error);
-        removeBtn.disabled = false;
+        showErrorMessage(`${nameOfTheProduct} was not deleted. Check if the server is running.`, error);
+        deleteBtn.disabled = false;
     }
 }
 
@@ -163,7 +164,7 @@ function openEditWindow(editBtn){
     editNameOfTheProduct.value = productToEdit.name;
     editDescriptionOfTheProduct.value = productToEdit.description;
     editPriceOfTheProduct.value = productToEdit.price;
-    editProductCategories.value = productToEdit.category.toLowerCase(); // To compare two values from the drop-down list and from database, where one value can be with the capital letter.
+    editProductCategories.value = productToEdit.category.toLowerCase(); // Convert the category to lowercase, because the value in the database might start with an uppercase letter, while the values ​​in the drop-down list are in lowercase.
     editPhotoOfTheProduct.value = productToEdit.photoLinks;
     modalOverlay.style.display = 'flex';
     editNameOfTheProduct.focus();
@@ -175,10 +176,10 @@ function closeEditWindow(){
 }
 
 adminProductsContainer.addEventListener('click', (event) => { // A single event handler on a persistent container works for all buttons—even those created later, so it doesn't need to be re-attached after every re-render of the list.
-    const removeBtn = event.target.closest('.removeBtn');
+    const deleteBtn = event.target.closest('.deleteBtn');
     const editBtn = event.target.closest('.editBtn');
-    if(removeBtn){
-        removeProduct(removeBtn);
+    if(deleteBtn){
+        deleteProduct(deleteBtn);
     } else if(editBtn){
         openEditWindow(editBtn);
     }
@@ -186,7 +187,7 @@ adminProductsContainer.addEventListener('click', (event) => { // A single event 
 
 addProductBtn.addEventListener('click', async () => {
     const newProduct = {
-        Name: removeExtraSpaces(inputNameOfTheProduct.value), // The function `removeExtraSpaces` from `shared.js` prevents data, containing extra spaces, from reaching the server.
+        Name: removeExtraSpaces(inputNameOfTheProduct.value), // The function `removeExtraSpaces` from `shared.js` prevents data containing extra spaces from reaching the server.
         Category: productCategories.value,
         Description: removeExtraSpaces(inputDescriptionOfTheProduct.value),
         Price: parseFloat(inputPriceOfTheProduct.value),
@@ -213,8 +214,8 @@ addProductBtn.addEventListener('click', async () => {
             productCategories.selectedIndex = 0; // Reset the drop-down list, where the first option equals 0, so that the category is set back to the default for the next product.
             showToastMessage(`${nameOfTheProduct} added successfully to the ${capitalizeEachWord(newProduct.Category)} category`); // At this moment, the form fields have already been cleared, and the object still holds the values.
         } else {
-            const errorTextFromTheServer = await postResponse.json();
-            showErrorMessage(`${nameOfTheProduct} was not added: ${errorTextFromTheServer}`, `Failed to add the product. The server returned an error with ${postResponse.status}`);
+            const errorTextFromTheServer = await createStringForTheToast(postResponse);
+            showErrorMessage(`${nameOfTheProduct} was not added${errorTextFromTheServer}`, `Failed to add the product. The server returned an error with ${postResponse.status}`);
         }
     } catch (error){
         showErrorMessage(`${nameOfTheProduct} was not added. Check if the server is running.`, error);
@@ -248,8 +249,8 @@ saveChangesBtn.addEventListener('click', async () => {
             closeEditWindow();
             showToastMessage(`${nameOfTheProduct} was changed`);
         } else {
-            const errorTextFromTheServer = await putResponse.json();
-            showErrorMessage(`${nameOfTheProduct} was not changed: ${errorTextFromTheServer}`, `Failed to change the product. The server returned an error with ${putResponse.status}`);
+            const errorTextFromTheServer = await createStringForTheToast(putResponse);
+            showErrorMessage(`${nameOfTheProduct} was not changed${errorTextFromTheServer}`, `Failed to change the product. The server returned an error with ${putResponse.status}`);
         }
     } catch (error){
         showErrorMessage(`${nameOfTheProduct} was not changed. Check if the server is running.`, error);

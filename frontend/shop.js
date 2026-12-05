@@ -21,7 +21,7 @@ import {
 
 let listOfShopProducts;
 let currentShopProductsByCategory; // Stores the current list of products in certain category.
-const queryString = window.location.search; // Get `queryString`, that is the part of address with "?" and further.
+const queryString = window.location.search; // Get `queryString` that is the part of the address starting from `?`, including it.
 const params = new URLSearchParams(queryString); // Make the object from the string.
 const categoryParam = params.get('category'); // Get the value from the category to filter by category.
 const shopProductsContainer = document.getElementById('products-container');
@@ -85,7 +85,7 @@ async function addProductToTheCart(addBtn){
     }
 }
 
-shopProductsContainer.addEventListener('click', (event) => { // A single event handler on a persistent container works for all buttons—even those created later, so it doesn't need to be re-attached after every re-render of the list.
+shopProductsContainer.addEventListener('click', (event) => { // A single event handler on a persistent container works for all buttons, even those created later, so it doesn't need to be re-attached after every re-render of the list.
     const addBtn = event.target.closest('.addBtn');
     if(addBtn === null){
         return;

@@ -64,15 +64,15 @@ app.MapPost("/api/products", async (AppDbContext dbContext, ProductFromBody prod
     return Results.Ok(newProduct);
 });
 
-// Remove a product from the database by its `id` and return the deleted product; if no such product exists, respond with a 404 error.
+// Delete a product from the database by its `id` and return the deleted product; if no such product exists, respond with a 404 error.
 app.MapDelete("/api/products/{id}", async (AppDbContext dbContext, int id) =>
 {
-    var removeOneProduct = dbContext.Products.FirstOrDefault(product => product.Id == id);
-    if (removeOneProduct != null)
+    var deleteOneProduct = dbContext.Products.FirstOrDefault(product => product.Id == id);
+    if (deleteOneProduct != null)
     {
-        dbContext.Products.Remove(removeOneProduct);
+        dbContext.Products.Remove(deleteOneProduct);
         await dbContext.SaveChangesAsync();
-        return Results.Ok(removeOneProduct);
+        return Results.Ok(deleteOneProduct);
     }
     return Results.NotFound();
 });
@@ -180,11 +180,11 @@ app.MapDelete("/api/cart/checked", () =>
 // Remove one card from the cart by its `id`.
 app.MapDelete("/api/cart/{id}", (int id) =>
 {
-    var deleteCardFromTheCart = cart.FirstOrDefault(cartItem => cartItem.ProductItem?.Id == id);
-    if (deleteCardFromTheCart != null)
+    var removeCardFromTheCart = cart.FirstOrDefault(cartItem => cartItem.ProductItem?.Id == id);
+    if (removeCardFromTheCart != null)
     {
-        cart.Remove(deleteCardFromTheCart);
-        return Results.Ok(deleteCardFromTheCart);
+        cart.Remove(removeCardFromTheCart);
+        return Results.Ok(removeCardFromTheCart);
     }
     return Results.NotFound();
 });

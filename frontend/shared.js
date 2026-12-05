@@ -82,7 +82,7 @@ export function showToastMessage(textMessage){
 export function capitalizeEachWord(phrase){
     return phrase
         .toLowerCase()
-        .trim() // Use `trim()` before the phrase is split to remove extra spaces before and after a text; otherwise, these extra spaces will cause the code to fail.
+        .trim() // Use `trim()` before the phrase is split to remove extra spaces before and after a text; otherwise, there would be extra spaces left at the edges of the phrase.
         .split(/\s+/) // Use a regular expression (regex) pattern that treats one or more spaces within a phrase as a single separator; otherwise, these extra spaces inside a phrase will cause the code to fail.
         .map(word => word.charAt(0).toUpperCase() + word.slice(1))
         .join(' '); // If the string is empty, `word.charAt(0)` returns an empty string, on which `toUpperCase()` can be used, unlike `word[0]`, which would break the code.
@@ -128,6 +128,14 @@ export function attachAnEventListenerToHeaderBtns(whatToDoWithCategoryOfHeaderBt
 export function sortFromNewToOld(listOfProducts){
     const sortedProducts = [...listOfProducts].sort((firstProduct, secondProduct) => secondProduct.id - firstProduct.id);
     return sortedProducts;
+}
+
+// Returns a colon followed by the error text from the response body if the code is `400`, and an empty string for any other code, because the body is not always sent.
+export async function createStringForTheToast(response){
+    if(response.status === 400){
+        return `: ${await response.json()}`;
+    }
+    return '';
 }
 
 // This block replaces dangerous characters with safe ones before they reach `innerHTML`, ensuring the text is displayed as plain text.
