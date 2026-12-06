@@ -10,7 +10,7 @@ import { // Thanks to imports, the file can access the functions and variables f
     hasTheFormEmptyFields,
     showPriceWithTwoDecimalPlaces,
     showErrorMessage,
-    safeHTMLcodes,
+    escapeHTML,
     attachAnEventListenerToHeaderBtns,
     sortFromNewToOld,
     createStringForTheToast
@@ -61,7 +61,7 @@ attachAnEventListenerToHeaderBtns((categoryOfHeaderBtn) => {
     showFilteredProductsByCategory(categoryOfHeaderBtn);
 });
 
-// It is called from the search handler and the `loadAdminProducts` function, and it filters the list based on the search field value so that the screen matches the field after the data is updated.
+// It is called from the search handler and the `showCurrentListOfProducts` function, and it filters the list based on the search field value so that the screen matches the text in the search field after the data is updated.
 function filterAndShowByName(){
     if(!currentAdminProductsByCategory){ // If the list of products fails to load for any reason, the `return` prevents `.filter` from being called on `undefined`.
         return;
@@ -114,13 +114,13 @@ function renderAdminProducts(productsArray){
         return;
     }
     const productsHTML = productsArray.map(product => { // Capitalize first letter in every word in name and category for display only (the product data doesn't change).
-        const nameOfProductForHTML = safeHTMLcodes(capitalizeEachWord(product.name));
+        const nameOfProductForHTML = escapeHTML(capitalizeEachWord(product.name));
         // The Delete and Edit buttons have an `aria-label` so that a screen reader can announce which product the button belongs to.
         return `
             <div class="product-card">
                 <h3>${nameOfProductForHTML}</h3>
-                <p>${safeHTMLcodes(capitalizeEachWord(product.category))}</p>
-                <p>${safeHTMLcodes(product.description)}</p>
+                <p>${escapeHTML(capitalizeEachWord(product.category))}</p>
+                <p>${escapeHTML(product.description)}</p>
                 <p>${showPriceWithTwoDecimalPlaces(product.price)} ₴</p>
                 <button class="deleteBtn" data-id="${product.id}" aria-label="Delete ${nameOfProductForHTML} from the list">Delete</button>
                 <button class="editBtn" data-id="${product.id}" aria-label="Edit ${nameOfProductForHTML}">Edit</button>
@@ -164,7 +164,7 @@ function openEditWindow(editBtn){
     editNameOfTheProduct.value = productToEdit.name;
     editDescriptionOfTheProduct.value = productToEdit.description;
     editPriceOfTheProduct.value = productToEdit.price;
-    editProductCategories.value = productToEdit.category.toLowerCase(); // Convert the category to lowercase, because the value in the database might start with an uppercase letter, while the values ​​in the drop-down list are in lowercase.
+    editProductCategories.value = productToEdit.category.toLowerCase(); // Convert the category to lowercase, because the value in the database might start with an uppercase letter, while the values in the drop-down list are in lowercase.
     editPhotoOfTheProduct.value = productToEdit.photoLinks;
     modalOverlay.style.display = 'flex';
     editNameOfTheProduct.focus();
@@ -175,7 +175,7 @@ function closeEditWindow(){
     modalOverlay.style.display = 'none'; // Hide the modal window.
 }
 
-adminProductsContainer.addEventListener('click', (event) => { // A single event handler on a persistent container works for all buttons—even those created later, so it doesn't need to be re-attached after every re-render of the list.
+adminProductsContainer.addEventListener('click', (event) => { // A single event handler on a persistent container works for all buttons, even those created later, so it doesn't need to be re-attached after every re-render of the list.
     const deleteBtn = event.target.closest('.deleteBtn');
     const editBtn = event.target.closest('.editBtn');
     if(deleteBtn){

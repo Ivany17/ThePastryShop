@@ -6,7 +6,7 @@ import { // Thanks to imports, the file can access the functions and variables f
     capitalizeEachWord,
     showPriceWithTwoDecimalPlaces,
     showErrorMessage,
-    safeHTMLcodes,
+    escapeHTML,
     getButtonId
 } from './shared.js';
 
@@ -86,7 +86,7 @@ async function removeProductFromTheCart(removeBtn){
     }
 }
 
-containerForCards.addEventListener('click', (event) => { // A single handler on the container—since the click event bubbles up from the button—means there's no need to reattach handlers to the buttons every time the cards are re-rendered.
+containerForCards.addEventListener('click', (event) => { // A single handler on the container, since the `click` event bubbles up from the button, means there's no need to reattach handlers to the buttons every time the cards are re-rendered.
     const removeBtn = event.target.closest('.removeBtn');
     const quantityBtn = event.target.closest('.minusBtn, .plusBtn');
     if(removeBtn){
@@ -175,7 +175,7 @@ function renderProductsInTheCart(listOfCards, sumOfProductPrices){
     const sortedCopyOfCards = [...listOfCards].sort((firstCard, secondCard) => new Date(secondCard.addedAt) - new Date(firstCard.addedAt)); // Sorts a copy, not the original list, so that drawing the cart does not change the order of cartData; the text is converted into a date to sort from newest to oldest.
     const productsHTML = sortedCopyOfCards.map(cardInTheCart => { // Capitalize first letter in every word in name and category for display only (the product data doesn't change).
         const productInTheCard = cardInTheCart.productItem;
-        const nameOfProductForHTML = safeHTMLcodes(capitalizeEachWord(productInTheCard.name));
+        const nameOfProductForHTML = escapeHTML(capitalizeEachWord(productInTheCard.name));
         const idOfTheProduct = productInTheCard.id;
         const checkInTag = cardInTheCart.isSelected ? 'checked' : ''; // The `checked` attribute is used so that a checkbox appears with a checkmark.
         const disabledInTag = cardInTheCart.quantity === 1 ? 'disabled' : ''; // The `disabled` attribute is added to the minus button at quantity 1, so a request that the server would reject (quantity below 1) is never sent.
@@ -187,8 +187,8 @@ function renderProductsInTheCart(listOfCards, sumOfProductPrices){
                 </label>
                 <button class="removeBtn" data-id="${idOfTheProduct}" aria-label="Remove ${nameOfProductForHTML} from the cart">Remove</button>
                 <h3>${nameOfProductForHTML}</h3>
-                <p>${safeHTMLcodes(capitalizeEachWord(productInTheCard.category))}</p>
-                <p>${safeHTMLcodes(productInTheCard.description)}</p>
+                <p>${escapeHTML(capitalizeEachWord(productInTheCard.category))}</p>
+                <p>${escapeHTML(productInTheCard.description)}</p>
                 <button class="minusBtn" data-id="${idOfTheProduct}" aria-label="Decrease quantity of ${nameOfProductForHTML}" ${disabledInTag}>-</button>
                 <p>${cardInTheCart.quantity}</p>
                 <button class="plusBtn" data-id="${idOfTheProduct}" aria-label="Increase quantity of ${nameOfProductForHTML}">+</button>
@@ -200,7 +200,7 @@ function renderProductsInTheCart(listOfCards, sumOfProductPrices){
 }
 
 function sumThePricesInTheCart(cardsInTheCart){
-    return cardsInTheCart.reduce((sumOfPrices, cardInTheCart) => {return sumOfPrices + cardInTheCart.productItem.price * cardInTheCart.quantity;}, 0);
+    return cardsInTheCart.reduce((sumOfPrices, cardInTheCart) => sumOfPrices + cardInTheCart.productItem.price * cardInTheCart.quantity, 0);
 }
 
 function findTheSelectedCards(cardsInTheCart){

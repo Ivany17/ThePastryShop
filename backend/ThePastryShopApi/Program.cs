@@ -142,7 +142,7 @@ app.MapPost("/api/cart/{id}", (AppDbContext dbContext, int id) =>
     return Results.NotFound();
 });
 
-// Change the quantity of the unit in the product card in the cart; however, if the quantity is less than one, it rejects the request and the quantity remains unchanged.
+// Change the quantity of a product in its card in the cart and return the card; if the quantity is less than one, respond with a 400 error; if no such card exists, respond with a 404 error.
 app.MapPut("/api/cart/{id}", (int id, UpdateQuantityRequest quantityRequest) =>
 {
     var updateCardInTheCart = cart.FirstOrDefault(cartItem => cartItem.ProductItem?.Id == id);
@@ -158,7 +158,7 @@ app.MapPut("/api/cart/{id}", (int id, UpdateQuantityRequest quantityRequest) =>
     return Results.NotFound();
 });
 
-// Take a value from the checkbox on the frontend and write it to `IsSelected` of the product card in the cart.
+// Take a value from the checkbox on the frontend and write it to `IsSelected` of the product card in the cart; return the card with the updated `IsSelected` value; if no such card exists, respond with a 404 error.
 app.MapPut("/api/cart/{id}/checkbox", (int id, UpdateSelectedRequest selectedRequest) =>
 {
     var selectCardInTheCart = cart.FirstOrDefault(cartItem => cartItem.ProductItem?.Id == id);
@@ -177,7 +177,7 @@ app.MapDelete("/api/cart/checked", () =>
     return Results.Ok(cart);
 });
 
-// Remove one card from the cart by its `id`.
+// Remove one card from the cart by its `id` and return the card; if no such card exists, respond with a 404 error.
 app.MapDelete("/api/cart/{id}", (int id) =>
 {
     var removeCardFromTheCart = cart.FirstOrDefault(cartItem => cartItem.ProductItem?.Id == id);

@@ -72,24 +72,24 @@ export function findProductById(listOfProducts, button){
 
 export function showToastMessage(textMessage){
     const toastContainer = document.getElementById('toastContainer');
-    const toastMessage = document.createElement('p'); // Create a new HTML element and save it into the memory.
+    const toastMessage = document.createElement('p'); // Create a new HTML element and save it in memory.
     toastMessage.textContent = textMessage;
-    toastContainer.append(toastMessage); // Add new element to the block and show it.
+    toastContainer.append(toastMessage); // Add the new element to `toastContainer` and show it.
     setTimeout(() => toastMessage.remove(), 3000); // An arrow function is needed to delete an element in 3 seconds, rather than immediately.
 }
 
-// Make the first letter uppercase, and all other letters in the word lowercase.
+// Makes the first letter of each word uppercase and all other letters lowercase.
 export function capitalizeEachWord(phrase){
     return phrase
         .toLowerCase()
-        .trim() // Use `trim()` before the phrase is split to remove extra spaces before and after a text; otherwise, there would be extra spaces left at the edges of the phrase.
-        .split(/\s+/) // Use a regular expression (regex) pattern that treats one or more spaces within a phrase as a single separator; otherwise, these extra spaces inside a phrase will cause the code to fail.
-        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(' '); // If the string is empty, `word.charAt(0)` returns an empty string, on which `toUpperCase()` can be used, unlike `word[0]`, which would break the code.
+        .trim() // Use `trim()` before the phrase is split to remove extra spaces before and after the text; otherwise, extra spaces would be left at the edges of the phrase.
+        .split(/\s+/) // Use a regular expression (regex) pattern that treats one or more spaces within a phrase as a single separator; without it, spaces within a phrase would result in empty words and double spaces.
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1)) // If the string is empty, `word.charAt(0)` returns an empty string, on which `toUpperCase()` can be used, unlike `word[0]`, which would break the code.
+        .join(' ');
 }
 
 export function removeExtraSpaces(phrase){
-    return phrase.trim().replace(/\s+/g, ' '); // Remove extra spaces in the middle using `replace()` and at the beginning and at the end of a phrase using `trim()`, to prevent data containing extra spaces from reaching the server.
+    return phrase.trim().replace(/\s+/g, ' '); // Remove extra spaces in the middle using `replace()` and at the beginning and at the end of a phrase using `trim()`, ensuring the extra spaces do not affect the search and do not reach the server.
 }
 
 export function hasTheFormEmptyFields(filledForm){
@@ -161,7 +161,7 @@ function replaceSingleQuote(text){
 }
 
 // A function that combines the five escape functions into a chain and invokes them in the correct order to escape text before inserting it into `innerHTML`.
-export function safeHTMLcodes(text){
+export function escapeHTML(text){
     const ampersand = replaceAmpersand(text);
     const leftAngleBracket = replaceLeftAngleBracket(ampersand);
     const rightAngleBracket = replaceRightAngleBracket(leftAngleBracket);

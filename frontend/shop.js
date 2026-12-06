@@ -10,7 +10,7 @@ import { // Thanks to imports, the file can access the functions and variables f
     removeExtraSpaces,
     showPriceWithTwoDecimalPlaces,
     showErrorMessage,
-    safeHTMLcodes,
+    escapeHTML,
     attachAnEventListenerToHeaderBtns,
     sortFromNewToOld
 } from './shared.js';
@@ -124,13 +124,13 @@ function renderShopProducts(productsArray){
         return;
     }
     const productsHTML = productsArray.map(product => { // Capitalize first letter in every word in name and category for display only (the product data doesn't change).
-        const nameOfProductForHTML = safeHTMLcodes(capitalizeEachWord(product.name));
+        const nameOfProductForHTML = escapeHTML(capitalizeEachWord(product.name));
         // The Add button has an `aria-label` so that a screen reader can announce which product the button belongs to.
         return `
             <div class="product-card">
                 <h3>${nameOfProductForHTML}</h3>
-                <p>${safeHTMLcodes(capitalizeEachWord(product.category))}</p>
-                <p>${safeHTMLcodes(product.description)}</p>
+                <p>${escapeHTML(capitalizeEachWord(product.category))}</p>
+                <p>${escapeHTML(product.description)}</p>
                 <p>${showPriceWithTwoDecimalPlaces(product.price)} ₴</p>
                 <button class="addBtn" data-id="${product.id}" aria-label="Add ${nameOfProductForHTML} to the cart">Add</button>
             </div>
