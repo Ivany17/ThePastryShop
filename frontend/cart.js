@@ -16,7 +16,7 @@ const containerForCards = document.getElementById('containerForCards');
 let cartData; // Declare the variable outside so that all functions can use it.
 const buyBtn = document.getElementById('buyBtn');
 
-// This function looks for the `cartBtn` and attaches a click handler to it that opens the cart. It is called only after the `cartBtn` is created, because otherwise `getElementById` would have returned `null`.
+// This function looks for the `cartBtn` and attaches a click handler to it. It is called only after the `cartBtn` is created, because otherwise `getElementById` would return `null`. The click handler toggles the cart: if the cart is closed, it opens it and loads the product cards in the cart; if it is open, it closes it.
 export function launchTheCart(){
     const cartBtn = document.getElementById('cartBtn');
     cartBtn.addEventListener('click', () => {
@@ -39,8 +39,8 @@ async function changeProductQuantity(quantityBtn){
         return;
     }
     const changeInQuantity = quantityBtn.classList.contains('plusBtn') ? 1 : -1;
-    const newQuantity = cardWithQuantity.quantity + changeInQuantity; // The variable holds the current quantity of the product plus change in quantity, without changing the quantity in the product card.
-    const changedQuantity = { // We store a number of quantity in an object so that the server can work with it.
+    const newQuantity = cardWithQuantity.quantity + changeInQuantity; // The variable holds the current quantity of the product plus the change in quantity, without changing the quantity in the product card.
+    const changedQuantity = { // Save the new quantity of the product in its card into an object with a property expected by the server.
         UpdateQuantity: newQuantity, // The property `UpdateQuantity` is from the class `UpdateQuantityRequest` in `Program.cs`.
     };
     quantityBtn.disabled = true; // Disables the button to prevent sending new requests before the previous one has been processed.
@@ -101,7 +101,7 @@ containerForCards.addEventListener('change', async (event) => { // The event `ch
     if(checkedCheckboxInTheCart === null){
         return;
     }
-    const checkboxStateObject = { // We store a true/false value in an object so that the server can work with it.
+    const checkboxStateObject = { // Store a `true` or `false` value in an object with a property expected by the server.
         IsSelected: checkedCheckboxInTheCart.checked, // The property `IsSelected` is from the class `UpdateSelectedRequest` in `Program.cs`.
     };
     try {
@@ -172,7 +172,7 @@ function renderProductsInTheCart(listOfCards, sumOfProductPrices){
         containerForCards.innerHTML = 'The cart is empty';
         return;
     }
-    const sortedCopyOfCards = [...listOfCards].sort((firstCard, secondCard) => new Date(secondCard.addedAt) - new Date(firstCard.addedAt)); // Sorts a copy, not the original list, so that drawing the cart does not change the order of cartData; the text is converted into a date to sort from newest to oldest.
+    const sortedCopyOfCards = [...listOfCards].sort((firstCard, secondCard) => new Date(secondCard.addedAt) - new Date(firstCard.addedAt)); // Sorts a copy, not the original list, so that drawing the cart does not change the order of `cartData`; the text is converted into a date to sort from newest to oldest.
     const productsHTML = sortedCopyOfCards.map(cardInTheCart => { // Capitalize first letter in every word in name and category for display only (the product data doesn't change).
         const productInTheCard = cardInTheCart.productItem;
         const nameOfProductForHTML = escapeHTML(capitalizeEachWord(productInTheCard.name));

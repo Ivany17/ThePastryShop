@@ -27,7 +27,7 @@ app.UseCors("AllowFrontend");
 
 app.UseHttpsRedirection();
 
-List<ProductCardInTheCart> cart = new List<ProductCardInTheCart> { };
+List<ProductCardInTheCart> cart = new();
 
 // Return the list of all products from the database.
 app.MapGet("/api/products", (AppDbContext dbContext) => Results.Ok(dbContext.Products));
@@ -189,7 +189,7 @@ app.MapDelete("/api/cart/{id}", (int id) =>
     return Results.NotFound();
 });
 
-// Cleans the name, description, and category; `null` becomes an empty string so that `Trim()` does not fail and the validation rejects it later.
+// Cleans extra spaces in the name and description; cleans extra spaces in the category and converts it to lowercase; `null` becomes an empty string so that `Trim()` does not fail and the validation rejects it later.
 void CleanTheFrontendData(ProductFromBody productFromBody)
 {
     productFromBody.Name = productFromBody.Name?.Trim() ?? "";
@@ -238,7 +238,7 @@ public class ProductFromBody
     public decimal Price { get; set; }
 }
 
-// New quantity of items in the product card in the cart from the frontend.
+// New quantity of the product in the product card in the cart sent by the frontend.
 public class UpdateQuantityRequest
 {
     public int UpdateQuantity { get; set; }
