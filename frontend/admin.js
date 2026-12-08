@@ -100,20 +100,20 @@ async function loadAdminProducts(){
         }
     } catch (error){
         adminProductsContainer.innerHTML = 'Failed to load products. Check if the server is running.';
-        console.error(error); // Outputs the actual cause of the error to the console for the developer.
+        console.error(error); // Output the actual cause of the error to the console for the developer.
     }
 }
 
 function renderAdminProducts(productsArray){
-    if(listOfAdminProducts.length === 0){ // If there are no products from the server at all, this check runs first; otherwise, the message 'This item is not found' would have triggered earlier.
+    if(listOfAdminProducts.length === 0){ // If there are no products from the server at all, this check runs first; otherwise, the message `This product is not found` would be shown instead.
         adminProductsContainer.innerHTML = 'There are no products yet';
         return;
     }
-    if(productsArray.length === 0){ // If the product is not found in the search or in a specific category.
-        adminProductsContainer.innerHTML = 'This item is not found';
+    if(productsArray.length === 0){ // There are products in the list, but none of them match the current search or category, so the administrator sees a "not found" message.
+        adminProductsContainer.innerHTML = 'This product is not found';
         return;
     }
-    const productsHTML = productsArray.map(product => { // Capitalize first letter in every word in name and category for display only (the product data doesn't change).
+    const productsHTML = productsArray.map(product => { // Capitalize the first letter in every word in the name and the category for display only (the product data doesn't change).
         const nameOfProductForHTML = escapeHTML(capitalizeEachWord(product.name));
         // The Delete and Edit buttons have an `aria-label` so that a screen reader can announce which product the button belongs to.
         return `

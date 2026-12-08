@@ -43,7 +43,7 @@ async function changeProductQuantity(quantityBtn){
     const changedQuantity = { // Save the new quantity of the product in its card into an object with a property expected by the server.
         UpdateQuantity: newQuantity, // The property `UpdateQuantity` is from the class `UpdateQuantityRequest` in `Program.cs`.
     };
-    quantityBtn.disabled = true; // Disables the button to prevent sending new requests before the previous one has been processed.
+    quantityBtn.disabled = true; // Disable the button to prevent sending new requests before the previous one has been processed.
     try {
         const putResponseBtn = await fetch(`${serverAddress}/api/cart/${quantityBtn.dataset.id}`, {
             method: 'PUT',
@@ -172,7 +172,7 @@ function renderProductsInTheCart(listOfCards, sumOfProductPrices){
         containerForCards.innerHTML = 'The cart is empty';
         return;
     }
-    const sortedCopyOfCards = [...listOfCards].sort((firstCard, secondCard) => new Date(secondCard.addedAt) - new Date(firstCard.addedAt)); // Sorts a copy, not the original list, so that drawing the cart does not change the order of `cartData`; the text is converted into a date to sort from newest to oldest.
+    const sortedCopyOfCards = [...listOfCards].sort((firstCard, secondCard) => new Date(secondCard.addedAt) - new Date(firstCard.addedAt)); // Sort a copy, not the original list, so that re-rendering the cart does not change the order of `cartData`; convert the text into a date to sort from newest to oldest.
     const productsHTML = sortedCopyOfCards.map(cardInTheCart => { // Capitalize first letter in every word in name and category for display only (the product data doesn't change).
         const productInTheCard = cardInTheCart.productItem;
         const nameOfProductForHTML = escapeHTML(capitalizeEachWord(productInTheCard.name));

@@ -20,10 +20,10 @@ import {
 } from './cart.js';
 
 let listOfShopProducts;
-let currentShopProductsByCategory; // Stores the current list of products in certain category.
+let currentShopProductsByCategory; // Stores the current list of products in a certain category.
 const queryString = window.location.search; // Get `queryString` that is the part of the address starting from `?`, including it.
-const params = new URLSearchParams(queryString); // Make the object from the string.
-const categoryParam = params.get('category'); // Get the value from the category to filter by category.
+const params = new URLSearchParams(queryString); // Make an object from the `queryString` to read the value of the `category` parameter.
+const categoryParam = params.get('category'); // Retrieve the value of the `category` parameter from the address (or `null` if the parameter is missing), so that the shop immediately displays products from only that category.
 const shopProductsContainer = document.getElementById('products-container');
 
 renderHeader('shop');
@@ -37,7 +37,7 @@ searchShopProducts.addEventListener('input', () => {
     if(!currentShopProductsByCategory){ // If the list of products fails to load for any reason, the `return` prevents `.filter` from being called on `undefined`.
         return;
     }
-    const filteredByName = currentShopProductsByCategory.filter(product => product.name.toLowerCase().includes(removeExtraSpaces(searchShopProducts.value.toLowerCase()))); // Search only in certain category.
+    const filteredByName = currentShopProductsByCategory.filter(product => product.name.toLowerCase().includes(removeExtraSpaces(searchShopProducts.value.toLowerCase()))); // Search only in a certain category.
     renderShopProducts(filteredByName);
 });
 
@@ -110,7 +110,7 @@ async function loadProducts(){
         }
     } catch (error){
         shopProductsContainer.innerHTML = errorLoadingProductsMessage;
-        console.error(error); // Outputs the actual cause of the error to the console for the developer.
+        console.error(error); // Output the actual cause of the error to the console for the developer.
     }
 }
 
@@ -119,7 +119,7 @@ function renderShopProducts(productsArray){
         shopProductsContainer.innerHTML = 'Sorry, our products are coming soon. Please check back later.';
         return;
     }
-    if(productsArray.length === 0){ // If the product is not found in the search or in a specific category.
+    if(productsArray.length === 0){ // There are products in the shop, but none of them match the current search or category, so the user sees a "not found" message.
         shopProductsContainer.innerHTML = 'Unfortunately, this product was not found. Try searching for another product.';
         return;
     }
