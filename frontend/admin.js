@@ -211,7 +211,7 @@ addProductBtn.addEventListener('click', async () => {
             inputDescriptionOfTheProduct.value = '';
             inputPriceOfTheProduct.value = '';
             inputPhotoOfTheProduct.value = ''; // Clear the plain text, not the array that is created within the object.
-            productCategories.selectedIndex = 0; // Reset the drop-down list, where the first option equals 0, so that the category is set back to the default for the next product.
+            productCategories.selectedIndex = 0; // Reset the drop-down list, where the first option has the index `0`, so that the category is set back to the default for the next product.
             showToastMessage(`${nameOfTheProduct} added successfully to the ${capitalizeEachWord(newProduct.Category)} category`); // At this moment, the form fields have already been cleared, and the object still holds the values.
         } else {
             const errorTextFromTheServer = await createStringForTheToast(postResponse);

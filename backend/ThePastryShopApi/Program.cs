@@ -128,7 +128,7 @@ app.MapPost("/api/cart/{id}", (AppDbContext dbContext, int id) =>
         }
         else
         {
-            productCardInTheCart = new ProductCardInTheCart // The `productCardInTheCart` receives a new product card, so it is not `null` after the if/else.
+            productCardInTheCart = new ProductCardInTheCart // The `productCardInTheCart` receives a new product card, so it is not `null` after the `if`/`else`.
             {
                 ProductItem = productFromTheDatabase,
                 Quantity = 1,
@@ -170,7 +170,7 @@ app.MapPut("/api/cart/{id}/checkbox", (int id, UpdateSelectedRequest selectedReq
     return Results.NotFound();
 });
 
-// Remove all selected cards from the cart after the "Buy" button is clicked, simulating a purchase.
+// Remove all selected cards from the cart after the "Buy" button is clicked, simulating a purchase; return the cart after deletion.
 app.MapDelete("/api/cart/checked", () =>
 {
     cart.RemoveAll(cartItem => cartItem.IsSelected);

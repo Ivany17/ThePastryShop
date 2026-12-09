@@ -98,7 +98,7 @@ export function hasTheFormEmptyFields(filledForm){
 
 // Returns a price as text for display only, so that every price in the project looks the same and the format can be changed in one place.
 export function showPriceWithTwoDecimalPlaces(price){
-    return price.toFixed(2); // Round the number using `.toFixed()` to remove floating-point "tails" like 299.96999999999997, and return text with exactly two digits after the decimal point.
+    return price.toFixed(2); // Round the number using `.toFixed()` to remove floating-point tails like `299.96999999999997`; return text with exactly two digits after the decimal point.
 }
 
 export function showErrorMessage(toastErrorMsg, consoleErrorMsg){
@@ -124,7 +124,7 @@ export function attachAnEventListenerToHeaderBtns(whatToDoWithCategoryOfHeaderBt
     });
 }
 
-// Sorts a copy so the original list stays unchanged (a larger id means a newer product).
+// Sorts a copy so the original list stays unchanged (a larger `id` means a newer product).
 export function sortFromNewToOld(listOfProducts){
     const sortedProducts = [...listOfProducts].sort((firstProduct, secondProduct) => secondProduct.id - firstProduct.id);
     return sortedProducts;
@@ -139,7 +139,7 @@ export async function createStringForTheToast(response){
 }
 
 // This block replaces dangerous characters with safe ones before they reach `innerHTML`, ensuring the text is displayed as plain text.
-// The replacement for the ampersand (&) must come first, because the safe codes for other characters also contain an ampersand.
+// The replacement for the ampersand (`&`) must come first, because the safe codes for other characters also contain an ampersand.
 function replaceAmpersand(text){
     return text.replaceAll('&', '&amp;');
 }

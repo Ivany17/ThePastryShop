@@ -73,12 +73,12 @@ async function addProductToTheCart(addBtn){
     }
     const nameOfTheProduct = capitalizeEachWord(productToAdd.name);
     try {
-        const postResponse = await fetch(`${serverAddress}/api/cart/${addBtn.dataset.id}`, { method: 'POST' }); // To add the product in the cart on the server.
+        const postResponse = await fetch(`${serverAddress}/api/cart/${addBtn.dataset.id}`, { method: 'POST' }); // Add the product to the cart on the server.
         loadProductsInTheCart(); // The function from `cart.js` that runs after any reply from the server, successful or not, so that the cart on the screen always matches the server data.
         if(postResponse.ok){
             showToastMessage(`${nameOfTheProduct} was added to the cart`);
         } else {
-            showErrorMessage(`${nameOfTheProduct} was not added to the cart`, `Failed to add the product in the cart. The server returned an error with ${postResponse.status}`);
+            showErrorMessage(`${nameOfTheProduct} was not added to the cart`, `Failed to add the product to the cart. The server returned an error with ${postResponse.status}`);
         }
     } catch (error){
         showErrorMessage(somethingWentWrongPhrase, error);
@@ -103,7 +103,7 @@ async function loadProducts(){
             return;
         }
         listOfShopProducts = await getResponse.json();
-        if(!categoryParam){ // If the category parameter is missing from the address or is empty, then all products are displayed.
+        if(!categoryParam){ // If the `category` parameter is missing from the address or is empty, then all products are displayed.
             showCurrentListOfProducts(listOfShopProducts);
         } else {
             showFilteredProductsByCategory(categoryParam.toLowerCase());
@@ -123,7 +123,7 @@ function renderShopProducts(productsArray){
         shopProductsContainer.innerHTML = 'Unfortunately, this product was not found. Try searching for another product.';
         return;
     }
-    const productsHTML = productsArray.map(product => { // Capitalize first letter in every word in name and category for display only (the product data doesn't change).
+    const productsHTML = productsArray.map(product => { // Capitalize the first letter in every word in the name and the category for display only (the product data doesn't change).
         const nameOfProductForHTML = escapeHTML(capitalizeEachWord(product.name));
         // The Add button has an `aria-label` so that a screen reader can announce which product the button belongs to.
         return `

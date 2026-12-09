@@ -173,7 +173,7 @@ function renderProductsInTheCart(listOfCards, sumOfProductPrices){
         return;
     }
     const sortedCopyOfCards = [...listOfCards].sort((firstCard, secondCard) => new Date(secondCard.addedAt) - new Date(firstCard.addedAt)); // Sort a copy, not the original list, so that re-rendering the cart does not change the order of `cartData`; convert the text into a date to sort from newest to oldest.
-    const productsHTML = sortedCopyOfCards.map(cardInTheCart => { // Capitalize first letter in every word in name and category for display only (the product data doesn't change).
+    const productsHTML = sortedCopyOfCards.map(cardInTheCart => { // Capitalize the first letter in every word in the name and the category for display only (the product data doesn't change).
         const productInTheCard = cardInTheCart.productItem;
         const nameOfProductForHTML = escapeHTML(capitalizeEachWord(productInTheCard.name));
         const idOfTheProduct = productInTheCard.id;
