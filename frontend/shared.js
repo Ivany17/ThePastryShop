@@ -75,7 +75,7 @@ export function showToastMessage(textMessage){
     const toastMessage = document.createElement('p'); // Create a new HTML element and save it in memory.
     toastMessage.textContent = textMessage;
     toastContainer.append(toastMessage); // Add the new element to `toastContainer` and show it.
-    setTimeout(() => toastMessage.remove(), 3000); // An arrow function is needed to delete an element in 3 seconds, rather than immediately.
+    setTimeout(() => toastMessage.remove(), 3000); // An arrow function is needed to remove an element in 3 seconds, rather than immediately.
 }
 
 // Makes the first letter of each word uppercase and all other letters lowercase.

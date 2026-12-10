@@ -86,7 +86,7 @@ async function removeProductFromTheCart(removeBtn){
     }
 }
 
-containerForCards.addEventListener('click', (event) => { // A single handler on the container, since the `click` event bubbles up from the button, means there's no need to reattach handlers to the buttons every time the cards are re-rendered.
+containerForCards.addEventListener('click', (event) => { // A single handler on the container, since the `click` event bubbles up from the button, means there's no need to re-attach handlers to the buttons every time the cards are re-rendered.
     const removeBtn = event.target.closest('.removeBtn');
     const quantityBtn = event.target.closest('.minusBtn, .plusBtn');
     if(removeBtn){
@@ -116,7 +116,7 @@ containerForCards.addEventListener('change', async (event) => { // The event `ch
     } catch (error){
         showErrorMessage(somethingWentWrongPhrase, error);
     }
-    loadProductsInTheCart(); // Placed after `try/catch` so it always runs: the browser toggles the checkbox itself before the server replies, so the cart must be redrawn from the server data even if the request failed.
+    loadProductsInTheCart(); // Placed after `try`/`catch` so it always runs: the browser toggles the checkbox itself before the server replies, so the cart must be redrawn from the server data even if the request failed.
 });
 
 buyBtn.addEventListener('click', async () => {
@@ -152,7 +152,7 @@ export async function loadProductsInTheCart(){
         const listOfSelectedCards = findTheSelectedCards(cartData);
         const totalPriceOfSelectedCards = sumThePricesInTheCart(listOfSelectedCards);
         buyBtn.textContent = `Buy for ${showPriceWithTwoDecimalPlaces(totalPriceOfSelectedCards)} ₴`;
-        buyBtn.disabled = (listOfSelectedCards.length === 0); // If no cards are selected, the condition becomes true, which makes the button inactive, since the `disabled` property itself relies on `true`/`false` conditions.
+        buyBtn.disabled = (listOfSelectedCards.length === 0); // If no cards are selected, the condition becomes `true`, which makes the button inactive, since the `disabled` property itself relies on `true`/`false` conditions.
     } catch (error){
         renderCartAfterLoadingError();
         console.error(error);
