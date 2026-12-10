@@ -22,7 +22,7 @@ const addressHTML = `<address>
 
 const copyrightHTML = '<p>&copy; Charodiya, 2026</p>';
 
-const searchProductsFieldHTML = '<input type="search" id="searchProducts" aria-label="Search products">';
+const searchProductsFieldHTML = '<input type="search" id="search-products" aria-label="Search products">';
 
 export function renderHeader(page){ // With `export`, a file can make functions and variables accessible so that other files can use them. Without `export`, everything remains inside the file.
     const header = document.getElementById('header-container');
@@ -34,7 +34,7 @@ export function renderHeader(page){ // With `export`, a file can make functions 
         case 'shop':
             headerHTML += searchProductsFieldHTML;
             headerHTML += navHTML;
-            headerHTML += '<button id="cartBtn" aria-label="Open and close the cart">🛒</button>';
+            headerHTML += '<button id="cart-btn" aria-label="Open and close the cart">🛒</button>';
             break;
         case 'admin':
             headerHTML += searchProductsFieldHTML;
@@ -71,7 +71,7 @@ export function findProductById(listOfProducts, button){
 }
 
 export function showToastMessage(textMessage){
-    const toastContainer = document.getElementById('toastContainer');
+    const toastContainer = document.getElementById('toast-container');
     const toastMessage = document.createElement('p'); // Create a new HTML element and save it in memory.
     toastMessage.textContent = textMessage;
     toastContainer.append(toastMessage); // Add the new element to `toastContainer` and show it.

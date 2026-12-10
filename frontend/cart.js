@@ -11,18 +11,18 @@ import { // Thanks to imports, the file can access the functions and variables f
 } from './shared.js';
 
 const cartContainer = document.getElementById('cart-container');
-const containerForTotalPrice = document.getElementById('containerForTotalPrice');
+const containerForTotalPrice = document.getElementById('container-for-total-price');
 const containerForCards = document.getElementById('containerForCards');
 let cartData; // Declare the variable outside so that all functions can use it.
 const buyBtn = document.getElementById('buyBtn');
 
 // This function looks for the `cartBtn` and attaches a click handler to it. It is called only after the `cartBtn` is created, because otherwise `getElementById` would return `null`. The click handler toggles the cart: if the cart is closed, it opens it and loads the product cards in the cart; if it is open, it closes it.
 export function launchTheCart(){
-    const cartBtn = document.getElementById('cartBtn');
+    const cartBtn = document.getElementById('cart-btn');
     cartBtn.addEventListener('click', () => {
-        document.body.classList.toggle('openCartForBody');
-        cartContainer.classList.toggle('openCart'); // Add and remove a class with a single click using `toggle`.
-        if(cartContainer.classList.contains('openCart')){ // If the class is added, load the product cards in the cart.
+        document.body.classList.toggle('open-cart-for-body');
+        cartContainer.classList.toggle('open-cart'); // Add and remove a class with a single click using `toggle`.
+        if(cartContainer.classList.contains('open-cart')){ // If the class is added, load the product cards in the cart.
             loadProductsInTheCart();
         }
     });
@@ -38,7 +38,7 @@ async function changeProductQuantity(quantityBtn){
     if(cardWithQuantity === undefined){ // If `cardWithQuantity` is not found in the list, the function returns before reaching the request, to avoid working with `undefined`.
         return;
     }
-    const changeInQuantity = quantityBtn.classList.contains('plusBtn') ? 1 : -1;
+    const changeInQuantity = quantityBtn.classList.contains('plus-btn') ? 1 : -1;
     const newQuantity = cardWithQuantity.quantity + changeInQuantity; // The variable holds the current quantity of the product plus the change in quantity, without changing the quantity in the product card.
     const changedQuantity = { // Save the new quantity of the product in its card into an object with a property expected by the server.
         UpdateQuantity: newQuantity, // The property `UpdateQuantity` is from the class `UpdateQuantityRequest` in `Program.cs`.
@@ -87,8 +87,8 @@ async function removeProductFromTheCart(removeBtn){
 }
 
 containerForCards.addEventListener('click', (event) => { // A single handler on the container, since the `click` event bubbles up from the button, means there's no need to re-attach handlers to the buttons every time the cards are re-rendered.
-    const removeBtn = event.target.closest('.removeBtn');
-    const quantityBtn = event.target.closest('.minusBtn, .plusBtn');
+    const removeBtn = event.target.closest('.remove-btn');
+    const quantityBtn = event.target.closest('.minus-btn, .plus-btn');
     if(removeBtn){
         removeProductFromTheCart(removeBtn);
     } else if(quantityBtn){
@@ -97,7 +97,7 @@ containerForCards.addEventListener('click', (event) => { // A single handler on 
 });
 
 containerForCards.addEventListener('change', async (event) => { // The event `change` triggers when a checkbox is checked or unchecked.
-    const checkedCheckboxInTheCart = event.target.closest('.checkedProductInTheCart');
+    const checkedCheckboxInTheCart = event.target.closest('.checked-product-in-the-cart');
     if(checkedCheckboxInTheCart === null){
         return;
     }
@@ -183,15 +183,15 @@ function renderProductsInTheCart(listOfCards, sumOfProductPrices){
         return `
             <div class="product-card-in-the-cart">
                 <label>
-                    <input type="checkbox" class="checkedProductInTheCart" data-id="${idOfTheProduct}" ${checkInTag}> Select ${nameOfProductForHTML} for purchase
+                    <input type="checkbox" class="checked-product-in-the-cart" data-id="${idOfTheProduct}" ${checkInTag}> Select ${nameOfProductForHTML} for purchase
                 </label>
-                <button class="removeBtn" data-id="${idOfTheProduct}" aria-label="Remove ${nameOfProductForHTML} from the cart">Remove</button>
+                <button class="remove-btn" data-id="${idOfTheProduct}" aria-label="Remove ${nameOfProductForHTML} from the cart">Remove</button>
                 <h3>${nameOfProductForHTML}</h3>
                 <p>${escapeHTML(capitalizeEachWord(productInTheCard.category))}</p>
                 <p>${escapeHTML(productInTheCard.description)}</p>
-                <button class="minusBtn" data-id="${idOfTheProduct}" aria-label="Decrease quantity of ${nameOfProductForHTML}" ${disabledInTag}>-</button>
+                <button class="minus-btn" data-id="${idOfTheProduct}" aria-label="Decrease quantity of ${nameOfProductForHTML}" ${disabledInTag}>-</button>
                 <p>${cardInTheCart.quantity}</p>
-                <button class="plusBtn" data-id="${idOfTheProduct}" aria-label="Increase quantity of ${nameOfProductForHTML}">+</button>
+                <button class="plus-btn" data-id="${idOfTheProduct}" aria-label="Increase quantity of ${nameOfProductForHTML}">+</button>
                 <p>${showPriceWithTwoDecimalPlaces(productInTheCard.price * cardInTheCart.quantity)} ₴</p>
             </div>
         `;

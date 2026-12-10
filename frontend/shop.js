@@ -29,7 +29,7 @@ const shopProductsContainer = document.getElementById('products-container');
 renderHeader('shop');
 renderFooter('shop');
 
-const searchShopProducts = document.getElementById('searchProducts');
+const searchShopProducts = document.getElementById('search-products');
 
 launchTheCart();
 
@@ -86,7 +86,7 @@ async function addProductToTheCart(addBtn){
 }
 
 shopProductsContainer.addEventListener('click', (event) => { // A single event handler on a persistent container works for all buttons, even those created later, so it doesn't need to be re-attached after every re-render of the list.
-    const addBtn = event.target.closest('.addBtn');
+    const addBtn = event.target.closest('.add-btn');
     if(addBtn === null){
         return;
     }
@@ -132,7 +132,7 @@ function renderShopProducts(productsArray){
                 <p>${escapeHTML(capitalizeEachWord(product.category))}</p>
                 <p>${escapeHTML(product.description)}</p>
                 <p>${showPriceWithTwoDecimalPlaces(product.price)} ₴</p>
-                <button class="addBtn" data-id="${product.id}" aria-label="Add ${nameOfProductForHTML} to the cart">Add</button>
+                <button class="add-btn" data-id="${product.id}" aria-label="Add ${nameOfProductForHTML} to the cart">Add</button>
             </div>
         `;
     }).join('');

@@ -41,7 +41,7 @@ closeEditWindow();
 renderHeader('admin');
 renderFooter('admin');
 
-const searchAdminProducts = document.getElementById('searchProducts');
+const searchAdminProducts = document.getElementById('search-products');
 
 searchAdminProducts.addEventListener('input', () => {
     filterAndShowByName();
@@ -122,8 +122,8 @@ function renderAdminProducts(productsArray){
                 <p>${escapeHTML(capitalizeEachWord(product.category))}</p>
                 <p>${escapeHTML(product.description)}</p>
                 <p>${showPriceWithTwoDecimalPlaces(product.price)} ₴</p>
-                <button class="deleteBtn" data-id="${product.id}" aria-label="Delete ${nameOfProductForHTML} from the list">Delete</button>
-                <button class="editBtn" data-id="${product.id}" aria-label="Edit ${nameOfProductForHTML}">Edit</button>
+                <button class="delete-btn" data-id="${product.id}" aria-label="Delete ${nameOfProductForHTML} from the list">Delete</button>
+                <button class="edit-btn" data-id="${product.id}" aria-label="Edit ${nameOfProductForHTML}">Edit</button>
             </div>
         `;
     }).join('');
@@ -176,8 +176,8 @@ function closeEditWindow(){
 }
 
 adminProductsContainer.addEventListener('click', (event) => { // A single event handler on a persistent container works for all buttons, even those created later, so it doesn't need to be re-attached after every re-render of the list.
-    const deleteBtn = event.target.closest('.deleteBtn');
-    const editBtn = event.target.closest('.editBtn');
+    const deleteBtn = event.target.closest('.delete-btn');
+    const editBtn = event.target.closest('.edit-btn');
     if(deleteBtn){
         deleteProduct(deleteBtn);
     } else if(editBtn){
