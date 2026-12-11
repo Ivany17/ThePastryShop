@@ -138,7 +138,7 @@ export async function createStringForTheToast(response){
     return '';
 }
 
-// This block replaces dangerous characters with safe ones before they reach `innerHTML`, ensuring the text is displayed as plain text.
+// Replaces dangerous characters with safe ones before they reach `innerHTML`, ensuring the text is displayed as plain text.
 // The replacement for the ampersand (`&`) must come first, because the safe codes for other characters also contain an ampersand.
 function replaceAmpersand(text){
     return text.replaceAll('&', '&amp;');
@@ -160,7 +160,7 @@ function replaceSingleQuote(text){
     return text.replaceAll(`'`, '&#39;');
 }
 
-// A function that combines the five escape functions into a chain and invokes them in the correct order to escape text before inserting it into `innerHTML`.
+// Combines the five escape functions into a chain and invokes them in the correct order to escape text before inserting it into `innerHTML`.
 export function escapeHTML(text){
     const ampersand = replaceAmpersand(text);
     const leftAngleBracket = replaceLeftAngleBracket(ampersand);

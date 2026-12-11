@@ -12,11 +12,11 @@ import { // Thanks to imports, the file can access the functions and variables f
 
 const cartContainer = document.getElementById('cart-container');
 const containerForTotalPrice = document.getElementById('container-for-total-price');
-const containerForCards = document.getElementById('containerForCards');
+const containerForCards = document.getElementById('container-for-cards');
 let cartData; // Declare the variable outside so that all functions can use it.
-const buyBtn = document.getElementById('buyBtn');
+const buyBtn = document.getElementById('buy-btn');
 
-// This function looks for the `cartBtn` and attaches a click handler to it. It is called only after the `cartBtn` is created, because otherwise `getElementById` would return `null`. The click handler toggles the cart: if the cart is closed, it opens it and loads the product cards in the cart; if it is open, it closes it.
+// Looks for the `cartBtn` and attaches a click handler to it. It is called only after the `cartBtn` is created, because otherwise `getElementById` would return `null`. The click handler toggles the cart: if the cart is closed, it opens it and loads the product cards in the cart; if it is open, it closes it.
 export function launchTheCart(){
     const cartBtn = document.getElementById('cart-btn');
     cartBtn.addEventListener('click', () => {

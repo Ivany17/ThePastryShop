@@ -1,4 +1,5 @@
 // Product.cs
+// Product stored in the database.
 public class Product
 {
     public int Id { get; set; }

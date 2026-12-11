@@ -21,20 +21,21 @@ let listOfAdminProducts;
 let currentAdminProductsByCategory; // Stores the current list of products in a certain category.
 let currentCategory = null; // Stores the selected category. After adding, editing, or deleting a product, the user remains in the current category. `null` indicates that no specific category has been selected.
 const adminProductsContainer = document.getElementById('products-container');
-const inputNameOfTheProduct = document.getElementById('inputNameOfTheProduct');
-const inputDescriptionOfTheProduct = document.getElementById('inputDescriptionOfTheProduct');
-const inputPriceOfTheProduct = document.getElementById('inputPriceOfTheProduct');
+const inputNameOfTheProduct = document.getElementById('input-name-of-the-product');
+const inputDescriptionOfTheProduct = document.getElementById('input-description-of-the-product');
+const inputPriceOfTheProduct = document.getElementById('input-price-of-the-product');
 const productCategories = document.getElementById('product-categories');
-const inputPhotoOfTheProduct = document.getElementById('inputPhotoOfTheProduct');
-const addProductBtn = document.getElementById('addProductBtn');
+const inputPhotoOfTheProduct = document.getElementById('input-photo-of-the-product');
+const addProductBtn = document.getElementById('add-product-btn');
 const modalOverlay = document.querySelector('.modal-overlay');
-const editNameOfTheProduct = document.getElementById('editNameOfTheProduct');
-const editDescriptionOfTheProduct = document.getElementById('editDescriptionOfTheProduct');
-const editPriceOfTheProduct = document.getElementById('editPriceOfTheProduct');
+const editNameOfTheProduct = document.getElementById('edit-name-of-the-product');
+const editDescriptionOfTheProduct = document.getElementById('edit-description-of-the-product');
+const editPriceOfTheProduct = document.getElementById('edit-price-of-the-product');
 const editProductCategories = document.getElementById('edit-product-categories');
-const editPhotoOfTheProduct = document.getElementById('editPhotoOfTheProduct');
-const saveChangesBtn = document.getElementById('saveChangesBtn');
-const cancelBtn = document.getElementById('cancelBtn');
+const editPhotoOfTheProduct = document.getElementById('edit-photo-of-the-product');
+const saveChangesBtn = document.getElementById('save-changes-btn');
+const cancelBtn = document.getElementById('cancel-btn');
+const filledFieldsAndPositivePricePhrase = 'All fields must be filled in. The price must be greater than 0';
 
 closeEditWindow();
 
@@ -61,7 +62,7 @@ attachAnEventListenerToHeaderBtns((categoryOfHeaderBtn) => {
     showFilteredProductsByCategory(categoryOfHeaderBtn);
 });
 
-// It is called from the search handler and the `showCurrentListOfProducts` function, and it filters the list based on the search field value so that the screen matches the text in the search field after the data is updated.
+// Filters the list based on the search field value so that the screen matches the text in the search field after the data is updated. Is called from the search handler and the `showCurrentListOfProducts` function.
 function filterAndShowByName(){
     if(!currentAdminProductsByCategory){ // If the list of products fails to load for any reason, the `return` prevents `.filter` from being called on `undefined`.
         return;
@@ -194,7 +195,7 @@ addProductBtn.addEventListener('click', async () => {
         PhotoLinks: [inputPhotoOfTheProduct.value],
     };
     if(hasTheFormEmptyFields(newProduct)){
-        showToastMessage('All fields must be filled in. And the price must be greater than 0');
+        showToastMessage(filledFieldsAndPositivePricePhrase);
         return;
     }
     const nameOfTheProduct = capitalizeEachWord(newProduct.Name);
@@ -233,7 +234,7 @@ saveChangesBtn.addEventListener('click', async () => {
         PhotoLinks: [editPhotoOfTheProduct.value],
     };
     if(hasTheFormEmptyFields(changedProduct)){
-        showToastMessage('All fields must be filled in. And the price must be greater than 0');
+        showToastMessage(filledFieldsAndPositivePricePhrase);
         return;
     }
     const nameOfTheProduct = capitalizeEachWord(changedProduct.Name);
@@ -247,7 +248,7 @@ saveChangesBtn.addEventListener('click', async () => {
         loadAdminProducts();
         if(putResponse.ok){
             closeEditWindow();
-            showToastMessage(`${nameOfTheProduct} was changed`);
+            showToastMessage(`${nameOfTheProduct} was changed successfully`);
         } else {
             const errorTextFromTheServer = await createStringForTheToast(putResponse);
             showErrorMessage(`${nameOfTheProduct} was not changed${errorTextFromTheServer}`, `Failed to change the product. The server returned an error with ${putResponse.status}`);

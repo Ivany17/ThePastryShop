@@ -76,9 +76,9 @@ async function addProductToTheCart(addBtn){
         const postResponse = await fetch(`${serverAddress}/api/cart/${addBtn.dataset.id}`, { method: 'POST' }); // Add the product to the cart on the server.
         loadProductsInTheCart(); // The function from `cart.js` that runs after any reply from the server, successful or not, so that the cart on the screen always matches the server data.
         if(postResponse.ok){
-            showToastMessage(`${nameOfTheProduct} was added to the cart`);
+            showToastMessage(`${nameOfTheProduct} added to the cart successfully`);
         } else {
-            showErrorMessage(`${nameOfTheProduct} was not added to the cart`, `Failed to add the product to the cart. The server returned an error with ${postResponse.status}`);
+            showErrorMessage(`${nameOfTheProduct} not added to the cart`, `Failed to add the product to the cart. The server returned an error with ${postResponse.status}`);
         }
     } catch (error){
         showErrorMessage(somethingWentWrongPhrase, error);

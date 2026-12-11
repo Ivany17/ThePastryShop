@@ -99,7 +99,7 @@ app.MapPut("/api/products/{id}", async (AppDbContext dbContext, int id, ProductF
     return Results.NotFound();
 });
 
-// Remove cards from the cart for products that are no longer in the database, update the data in the remaining cards based on the database, and return the cart.
+// Remove cards from the cart for products that are no longer in the database; update the data in the remaining cards based on the database; return the cart.
 app.MapGet("/api/cart", (AppDbContext dbContext) =>
 {
     cart.RemoveAll(cartItem =>
@@ -220,7 +220,7 @@ string? FindTheErrorInData(ProductFromBody productFromBody)
     return null;
 }
 
-// Since the validation expects already cleaned values, the function first cleans the data and then checks it.
+// Cleans the data and then checks it, since the validation expects already cleaned values.
 string? FindErrorAndCleanFrontendData(ProductFromBody productFromBody)
 {
     CleanTheFrontendData(productFromBody);
@@ -229,6 +229,7 @@ string? FindErrorAndCleanFrontendData(ProductFromBody productFromBody)
 
 app.Run();
 
+// Product data sent by the frontend in the request body.
 public class ProductFromBody
 {
     public string Category { get; set; } = "";
