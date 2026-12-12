@@ -1,4 +1,4 @@
-//cart.js
+// cart.js
 import { // Thanks to imports, the file can access the functions and variables from `shared.js`. The import line immediately reveals the file's dependencies.
     serverAddress,
     somethingWentWrongPhrase,
@@ -10,11 +10,12 @@ import { // Thanks to imports, the file can access the functions and variables f
     getButtonId
 } from './shared.js';
 
+let cartData; // Declare the variable outside so that all functions can use it.
 const cartContainer = document.getElementById('cart-container');
 const containerForTotalPrice = document.getElementById('container-for-total-price');
 const containerForCards = document.getElementById('container-for-cards');
-let cartData; // Declare the variable outside so that all functions can use it.
 const buyBtn = document.getElementById('buy-btn');
+const errorLoadingCartPhrase = `We couldn't load the cart. Please try again later.`;
 
 // Looks for the `cartBtn` and attaches a click handler to it. It is called only after the `cartBtn` is created, because otherwise `getElementById` would return `null`. The click handler toggles the cart: if the cart is closed, it opens it and loads the product cards in the cart; if it is open, it closes it.
 export function launchTheCart(){
@@ -30,7 +31,7 @@ export function launchTheCart(){
 
 function findTheCardById(button){
     const buttonId = getButtonId(button);
-    return cartData.find(cardInTheCart => cardInTheCart.productItem.id === buttonId);
+    return cartData.find((cardInTheCart) => cardInTheCart.productItem.id === buttonId);
 }
 
 async function changeProductQuantity(quantityBtn){
@@ -86,7 +87,7 @@ async function removeProductFromTheCart(removeBtn){
     }
 }
 
-containerForCards.addEventListener('click', (event) => { // A single handler on the container, since the `click` event bubbles up from the button, means there's no need to re-attach handlers to the buttons every time the cards are re-rendered.
+containerForCards.addEventListener('click', (event) => { // A single event handler on a persistent container works for all buttons, even those created later, so it doesn't need to be re-attached after every re-render of the container.
     const removeBtn = event.target.closest('.remove-btn');
     const quantityBtn = event.target.closest('.minus-btn, .plus-btn');
     if(removeBtn){
@@ -127,7 +128,7 @@ buyBtn.addEventListener('click', async () => {
         });
         loadProductsInTheCart();
         if(buySelectedResponse.ok){
-            showToastMessage('Your purchase is successful');
+            showToastMessage('Purchase completed successfully');
         } else {
             showErrorMessage(somethingWentWrongPhrase, `Failed to complete the purchase. The server returned an error with ${buySelectedResponse.status}`);
         }
@@ -137,7 +138,6 @@ buyBtn.addEventListener('click', async () => {
     }
 });
 
-const errorLoadingCartMessage = `We couldn't load the cart. Please try again later.`;
 export async function loadProductsInTheCart(){
     try {
         const getCartResponse = await fetch(`${serverAddress}/api/cart`);
@@ -162,18 +162,18 @@ export async function loadProductsInTheCart(){
 function renderCartAfterLoadingError(){
     buyBtn.disabled = true;
     buyBtn.textContent = 'Buy';
-    containerForCards.innerHTML = errorLoadingCartMessage;
+    containerForCards.innerHTML = errorLoadingCartPhrase;
     containerForTotalPrice.textContent = '';
 }
 
 function renderProductsInTheCart(listOfCards, sumOfProductPrices){
     containerForTotalPrice.textContent = `Total price in the cart: ${showPriceWithTwoDecimalPlaces(sumOfProductPrices)} ₴`;
     if(listOfCards.length === 0){
-        containerForCards.innerHTML = 'The cart is empty';
+        containerForCards.innerHTML = 'The cart is empty.';
         return;
     }
     const sortedCopyOfCards = [...listOfCards].sort((firstCard, secondCard) => new Date(secondCard.addedAt) - new Date(firstCard.addedAt)); // Sort a copy, not the original list, so that re-rendering the cart does not change the order of `cartData`; convert the text into a date to sort from newest to oldest.
-    const productsHTML = sortedCopyOfCards.map(cardInTheCart => { // Capitalize the first letter in every word in the name and the category for display only (the product data doesn't change).
+    const productsHTML = sortedCopyOfCards.map((cardInTheCart) => { // Capitalize the first letter in every word in the name and the category for display only (the product data doesn't change).
         const productInTheCard = cardInTheCart.productItem;
         const nameOfProductForHTML = escapeHTML(capitalizeEachWord(productInTheCard.name));
         const idOfTheProduct = productInTheCard.id;
@@ -204,5 +204,5 @@ function sumThePricesInTheCart(cardsInTheCart){
 }
 
 function findTheSelectedCards(cardsInTheCart){
-    return cardsInTheCart.filter(cardInTheCart => cardInTheCart.isSelected);
+    return cardsInTheCart.filter((cardInTheCart) => cardInTheCart.isSelected);
 }

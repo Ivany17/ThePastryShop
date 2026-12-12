@@ -1,4 +1,4 @@
-//shared.js
+// shared.js
 export const serverAddress = 'http://localhost:5160';
 
 export const somethingWentWrongPhrase = 'Something went wrong. Please try again';
@@ -67,7 +67,7 @@ export function renderFooter(page){
 
 export function findProductById(listOfProducts, button){
     const buttonId = getButtonId(button);
-    return listOfProducts.find(product => product.id === buttonId);
+    return listOfProducts.find((product) => product.id === buttonId);
 }
 
 export function showToastMessage(textMessage){
@@ -84,7 +84,7 @@ export function capitalizeEachWord(phrase){
         .toLowerCase()
         .trim() // Use `trim()` before the phrase is split to remove extra spaces before and after the text; otherwise, extra spaces would be left at the edges of the phrase.
         .split(/\s+/) // Use a regular expression (regex) pattern that treats one or more spaces within a phrase as a single separator; without it, spaces within a phrase would result in empty words and double spaces.
-        .map(word => word.charAt(0).toUpperCase() + word.slice(1)) // If the string is empty, `word.charAt(0)` returns an empty string, on which `toUpperCase()` can be used, unlike `word[0]`, which would break the code.
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1)) // If the string is empty, `word.charAt(0)` returns an empty string, on which `toUpperCase()` can be used, unlike `word[0]`, which would break the code.
         .join(' ');
 }
 
@@ -116,7 +116,7 @@ export function attachAnEventListenerToHeaderBtns(whatToDoWithCategoryOfHeaderBt
     const containerOfHeaderBtns = document.querySelector('nav');
     containerOfHeaderBtns.addEventListener('click', (event) => {
         const clickedHeaderBtn = event.target.closest('button');
-        if(!clickedHeaderBtn){
+        if(clickedHeaderBtn === null){
             return;
         }
         const categoryOfHeaderBtn = clickedHeaderBtn.dataset.category;

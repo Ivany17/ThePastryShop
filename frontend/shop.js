@@ -1,4 +1,4 @@
-//shop.js
+// shop.js
 import { // Thanks to imports, the file can access the functions and variables from `shared.js`. The import line immediately reveals the file's dependencies.
     renderHeader,
     renderFooter,
@@ -21,10 +21,11 @@ import {
 
 let listOfShopProducts;
 let currentShopProductsByCategory; // Stores the current list of products in a certain category.
-const queryString = window.location.search; // Get `queryString` that is the part of the address starting from `?`, including it.
+const queryString = window.location.search; // Get the `queryString`, the part of the address starting from `?`, including it.
 const params = new URLSearchParams(queryString); // Make an object from the `queryString` to read the value of the `category` parameter.
 const categoryParam = params.get('category'); // Retrieve the value of the `category` parameter from the address (or `null` if the parameter is missing), so that the shop immediately displays products from only that category.
 const shopProductsContainer = document.getElementById('products-container');
+const errorLoadingProductsPhrase = `We couldn't load the products. Please try again later.`;
 
 renderHeader('shop');
 renderFooter('shop');
@@ -37,7 +38,7 @@ searchShopProducts.addEventListener('input', () => {
     if(!currentShopProductsByCategory){ // If the list of products fails to load for any reason, the `return` prevents `.filter` from being called on `undefined`.
         return;
     }
-    const filteredByName = currentShopProductsByCategory.filter(product => product.name.toLowerCase().includes(removeExtraSpaces(searchShopProducts.value.toLowerCase()))); // Search only in a certain category.
+    const filteredByName = currentShopProductsByCategory.filter((product) => product.name.toLowerCase().includes(removeExtraSpaces(searchShopProducts.value.toLowerCase()))); // Search only in a certain category.
     renderShopProducts(filteredByName);
 });
 
@@ -62,7 +63,7 @@ function showFilteredProductsByCategory(category){
     if(!listOfShopProducts){
         return;
     }
-    const currentList = listOfShopProducts.filter(product => product.category.toLowerCase() === category);
+    const currentList = listOfShopProducts.filter((product) => product.category.toLowerCase() === category);
     showCurrentListOfProducts(currentList);
 }
 
@@ -74,18 +75,18 @@ async function addProductToTheCart(addBtn){
     const nameOfTheProduct = capitalizeEachWord(productToAdd.name);
     try {
         const postResponse = await fetch(`${serverAddress}/api/cart/${addBtn.dataset.id}`, { method: 'POST' }); // Add the product to the cart on the server.
-        loadProductsInTheCart(); // The function from `cart.js` that runs after any reply from the server, successful or not, so that the cart on the screen always matches the server data.
+        loadProductsInTheCart(); // Reload the cart from `cart.js` after any reply from the server, successful or not, so that the cart on the screen always matches the server data.
         if(postResponse.ok){
-            showToastMessage(`${nameOfTheProduct} added to the cart successfully`);
+            showToastMessage(`${nameOfTheProduct} added successfully to the cart`);
         } else {
-            showErrorMessage(`${nameOfTheProduct} not added to the cart`, `Failed to add the product to the cart. The server returned an error with ${postResponse.status}`);
+            showErrorMessage(`${nameOfTheProduct} was not added to the cart`, `Failed to add the product to the cart. The server returned an error with ${postResponse.status}`);
         }
     } catch (error){
         showErrorMessage(somethingWentWrongPhrase, error);
     }
 }
 
-shopProductsContainer.addEventListener('click', (event) => { // A single event handler on a persistent container works for all buttons, even those created later, so it doesn't need to be re-attached after every re-render of the list.
+shopProductsContainer.addEventListener('click', (event) => { // A single event handler on a persistent container works for all buttons, even those created later, so it doesn't need to be re-attached after every re-render of the container.
     const addBtn = event.target.closest('.add-btn');
     if(addBtn === null){
         return;
@@ -93,12 +94,11 @@ shopProductsContainer.addEventListener('click', (event) => { // A single event h
     addProductToTheCart(addBtn);
 });
 
-const errorLoadingProductsMessage = `We couldn't load the products. Please try again later.`;
 async function loadProducts(){
     try {
         const getResponse = await fetch(`${serverAddress}/api/products`);
         if(!getResponse.ok){ // An unreachable server is handled by `catch`, so a server error response is stopped here before it is read as a list.
-            shopProductsContainer.innerHTML = errorLoadingProductsMessage;
+            shopProductsContainer.innerHTML = errorLoadingProductsPhrase;
             console.error(`Failed to load the products. The server returned an error with ${getResponse.status}`);
             return;
         }
@@ -109,7 +109,7 @@ async function loadProducts(){
             showFilteredProductsByCategory(categoryParam.toLowerCase());
         }
     } catch (error){
-        shopProductsContainer.innerHTML = errorLoadingProductsMessage;
+        shopProductsContainer.innerHTML = errorLoadingProductsPhrase;
         console.error(error); // Output the actual cause of the error to the console for the developer.
     }
 }
@@ -123,7 +123,7 @@ function renderShopProducts(productsArray){
         shopProductsContainer.innerHTML = 'Unfortunately, this product was not found. Try searching for another product.';
         return;
     }
-    const productsHTML = productsArray.map(product => { // Capitalize the first letter in every word in the name and the category for display only (the product data doesn't change).
+    const productsHTML = productsArray.map((product) => { // Capitalize the first letter in every word in the name and the category for display only (the product data doesn't change).
         const nameOfProductForHTML = escapeHTML(capitalizeEachWord(product.name));
         // The Add button has an `aria-label` so that a screen reader can announce which product the button belongs to.
         return `
