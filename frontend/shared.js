@@ -24,6 +24,10 @@ const copyrightHTML = '<p>&copy; Charodiya, 2026</p>';
 
 const searchProductsFieldHTML = '<input type="search" id="search-products" aria-label="Search products">';
 
+const quantityOfProductsOnThePage = 12;
+
+const pageBtnsContainer = document.getElementById('page-btns-container');
+
 export function renderHeader(page){ // With `export`, a file can make functions and variables accessible so that other files can use them. Without `export`, everything remains inside the file.
     const header = document.getElementById('header-container');
     let headerHTML = logoHTML;
@@ -124,6 +128,16 @@ export function attachAnEventListenerToHeaderBtns(whatToDoWithCategoryOfHeaderBt
     });
 }
 
+export function attachAnEventListenerToPageBtns(whatToDoWithThePageNumber){
+    pageBtnsContainer.addEventListener('click', (event) => {
+        const clickedPageBtn = event.target.closest('button');
+        if(clickedPageBtn === null){
+            return;
+        }
+        const pageNumber = parseInt(clickedPageBtn.dataset.page, 10);
+    });
+}
+
 // Sorts a copy so the original list stays unchanged (a larger `id` means a newer product).
 export function sortFromNewToOld(listOfProducts){
     const sortedProducts = [...listOfProducts].sort((firstProduct, secondProduct) => secondProduct.id - firstProduct.id);
@@ -136,6 +150,27 @@ export async function createStringForTheToast(response){
         return `: ${await response.json()}`;
     }
     return '';
+}
+
+// Returns the first index of a page, subtracting 1 from `pageNumber` because pages are counted from 1 and list indexes from 0.
+function returnTheFirstIndexOnThePage(pageNumber){
+    return (pageNumber - 1) * quantityOfProductsOnThePage;
+}
+
+export function returnTheProductsOfThePage(listOfProducts, pageNumber){
+    const theFirstIndexOnThePage = returnTheFirstIndexOnThePage(pageNumber);
+    return listOfProducts.slice(theFirstIndexOnThePage, theFirstIndexOnThePage + quantityOfProductsOnThePage);
+}
+
+function returnTheQuantityOfThePages(listOfProducts){
+    return Math.ceil(listOfProducts.length / quantityOfProductsOnThePage);
+}
+
+export function renderThePageBtns(listOfProducts){
+    const theQuantityOfThePages = returnTheQuantityOfThePages(listOfProducts);
+    const thePageBtnNumbers = Array.from({ length: theQuantityOfThePages }, (emptyPlace, index) => index + 1); // Adds 1 to each `index`, because positions in the list are counted starting from 0, while page numbers start from 1.
+    const pageBtnHTML = thePageBtnNumbers.map((page) => {return `<button data-page="${page}">${page}</button>`;}).join('');
+    pageBtnsContainer.innerHTML = pageBtnHTML;
 }
 
 // Replaces dangerous characters with safe ones before they reach `innerHTML`, ensuring the text is displayed as plain text.

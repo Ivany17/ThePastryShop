@@ -12,7 +12,9 @@ import { // Thanks to imports, the file can access the functions and variables f
     showErrorMessage,
     escapeHTML,
     attachAnEventListenerToHeaderBtns,
-    sortFromNewToOld
+    sortFromNewToOld,
+    returnTheProductsOfThePage,
+    renderThePageBtns
 } from './shared.js';
 import {
     loadProductsInTheCart,
@@ -21,6 +23,7 @@ import {
 
 let listOfShopProducts;
 let currentShopProductsByCategory; // Stores the current list of products in a certain category.
+let numberOfTheCurrentPage = 1;
 const queryString = window.location.search; // Get the `queryString`, the part of the address starting from `?`, including it.
 const params = new URLSearchParams(queryString); // Make an object from the `queryString` to read the value of the `category` parameter.
 const categoryParam = params.get('category'); // Retrieve the value of the `category` parameter from the address (or `null` if the parameter is missing), so that the shop immediately displays products from only that category.
@@ -55,7 +58,9 @@ attachAnEventListenerToHeaderBtns((categoryOfHeaderBtn) => {
 
 function showCurrentListOfProducts(currentListOfProducts){
     currentShopProductsByCategory = sortFromNewToOld(currentListOfProducts); // The sorted list is stored here so that search filters it and keeps the newest-first order.
-    renderShopProducts(currentShopProductsByCategory);
+    const currentListOfProductsOnTheSpecificPage = returnTheProductsOfThePage(currentShopProductsByCategory, numberOfTheCurrentPage);
+    renderShopProducts(currentListOfProductsOnTheSpecificPage);
+    renderThePageBtns(currentListOfProducts);
     searchShopProducts.value = '';
 }
 
