@@ -14,7 +14,8 @@ import { // Thanks to imports, the file can access the functions and variables f
     attachAnEventListenerToHeaderBtns,
     sortFromNewToOld,
     returnTheProductsOfThePage,
-    renderThePageBtns
+    renderThePageBtns,
+    attachAnEventListenerToPageBtns
 } from './shared.js';
 import {
     loadProductsInTheCart,
@@ -38,14 +39,22 @@ const searchShopProducts = document.getElementById('search-products');
 launchTheCart();
 
 searchShopProducts.addEventListener('input', () => {
+    numberOfTheCurrentPage = 1;
+    filterAndRenderByName();
+});
+
+function filterAndRenderByName(){
     if(!currentShopProductsByCategory){ // If the list of products fails to load for any reason, the `return` prevents `.filter` from being called on `undefined`.
         return;
     }
     const filteredByName = currentShopProductsByCategory.filter((product) => product.name.toLowerCase().includes(removeExtraSpaces(searchShopProducts.value.toLowerCase()))); // Search only in a certain category.
-    renderShopProducts(filteredByName);
-});
+    const currentListOfProductsOnTheSpecificPage = returnTheProductsOfThePage(filteredByName, numberOfTheCurrentPage);
+    renderShopProducts(currentListOfProductsOnTheSpecificPage);
+    renderThePageBtns(filteredByName);
+}
 
 attachAnEventListenerToHeaderBtns((categoryOfHeaderBtn) => {
+    numberOfTheCurrentPage = 1;
     if(categoryOfHeaderBtn === ''){
         if(!listOfShopProducts){
             return;
@@ -56,12 +65,15 @@ attachAnEventListenerToHeaderBtns((categoryOfHeaderBtn) => {
     showFilteredProductsByCategory(categoryOfHeaderBtn);
 });
 
+attachAnEventListenerToPageBtns((pageNumber) => {
+    numberOfTheCurrentPage = pageNumber;
+    filterAndRenderByName();
+});
+
 function showCurrentListOfProducts(currentListOfProducts){
     currentShopProductsByCategory = sortFromNewToOld(currentListOfProducts); // The sorted list is stored here so that search filters it and keeps the newest-first order.
-    const currentListOfProductsOnTheSpecificPage = returnTheProductsOfThePage(currentShopProductsByCategory, numberOfTheCurrentPage);
-    renderShopProducts(currentListOfProductsOnTheSpecificPage);
-    renderThePageBtns(currentListOfProducts);
     searchShopProducts.value = '';
+    filterAndRenderByName();
 }
 
 function showFilteredProductsByCategory(category){

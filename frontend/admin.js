@@ -13,13 +13,17 @@ import { // Thanks to imports, the file can access the functions and variables f
     escapeHTML,
     attachAnEventListenerToHeaderBtns,
     sortFromNewToOld,
-    createStringForTheToast
+    createStringForTheToast,
+    returnTheProductsOfThePage,
+    renderThePageBtns,
+    attachAnEventListenerToPageBtns
 } from './shared.js';
 
 let currentEditId;
 let listOfAdminProducts;
 let currentAdminProductsByCategory; // Stores the current list of products in a certain category.
 let currentCategory = null; // Stores the selected category. After adding, editing, or deleting a product, the user remains in the current category. `null` indicates that no specific category has been selected.
+let numberOfTheCurrentPage = 1;
 const adminProductsContainer = document.getElementById('products-container');
 const inputNameOfTheProduct = document.getElementById('input-name-of-the-product');
 const inputDescriptionOfTheProduct = document.getElementById('input-description-of-the-product');
@@ -49,6 +53,7 @@ searchAdminProducts.addEventListener('input', () => {
 });
 
 attachAnEventListenerToHeaderBtns((categoryOfHeaderBtn) => {
+    numberOfTheCurrentPage = 1;
     if(categoryOfHeaderBtn === ''){
         if(!listOfAdminProducts){
             return;
@@ -62,13 +67,20 @@ attachAnEventListenerToHeaderBtns((categoryOfHeaderBtn) => {
     showFilteredProductsByCategory(categoryOfHeaderBtn);
 });
 
+attachAnEventListenerToPageBtns((pageNumber) => {
+    numberOfTheCurrentPage = pageNumber;
+    filterAndShowByName();
+});
+
 // Filters the list based on the search field value so that the screen matches the text in the search field after the data is updated. Is called from the search handler and the `showCurrentListOfProducts` function.
 function filterAndShowByName(){
     if(!currentAdminProductsByCategory){ // If the list of products fails to load for any reason, the `return` prevents `.filter` from being called on `undefined`.
         return;
     }
     const filteredByName = currentAdminProductsByCategory.filter((product) => product.name.toLowerCase().includes(removeExtraSpaces(searchAdminProducts.value.toLowerCase())));
-    renderAdminProducts(filteredByName);
+    const currentListOfProductsOnTheSpecificPage = returnTheProductsOfThePage(filteredByName, numberOfTheCurrentPage);
+    renderAdminProducts(currentListOfProductsOnTheSpecificPage);
+    renderThePageBtns(filteredByName);
 }
 
 function showCurrentListOfProducts(currentListOfProducts){

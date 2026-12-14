@@ -135,6 +135,7 @@ export function attachAnEventListenerToPageBtns(whatToDoWithThePageNumber){
             return;
         }
         const pageNumber = parseInt(clickedPageBtn.dataset.page, 10);
+        whatToDoWithThePageNumber(pageNumber);
     });
 }
 
