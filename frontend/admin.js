@@ -16,7 +16,10 @@ import { // Thanks to imports, the file can access the functions and variables f
     createStringForTheToast,
     returnTheProductsOfThePage,
     renderThePageBtns,
-    attachAnEventListenerToPageBtns
+    attachAnEventListenerToPageBtns,
+    returnTheQuantityOfThePages,
+    filterByName,
+    filterByCategory
 } from './shared.js';
 
 let currentEditId;
@@ -49,6 +52,7 @@ renderFooter('admin');
 const searchAdminProducts = document.getElementById('search-products');
 
 searchAdminProducts.addEventListener('input', () => {
+    numberOfTheCurrentPage = 1;
     filterAndShowByName();
 });
 
@@ -72,12 +76,16 @@ attachAnEventListenerToPageBtns((pageNumber) => {
     filterAndShowByName();
 });
 
-// Filters the list based on the search field value so that the screen matches the text in the search field after the data is updated. Is called from the search handler and the `showCurrentListOfProducts` function.
+// Filters products by name, shows products on the current page, and renders the page buttons.
 function filterAndShowByName(){
     if(!currentAdminProductsByCategory){ // If the list of products fails to load for any reason, the `return` prevents `.filter` from being called on `undefined`.
         return;
     }
-    const filteredByName = currentAdminProductsByCategory.filter((product) => product.name.toLowerCase().includes(removeExtraSpaces(searchAdminProducts.value.toLowerCase())));
+    const filteredByName = filterByName(currentAdminProductsByCategory, searchAdminProducts.value);
+    const theQuantityOfThePages = returnTheQuantityOfThePages(filteredByName);
+    if(numberOfTheCurrentPage > theQuantityOfThePages && theQuantityOfThePages > 0){ // After a product is deleted, the admin should be taken to the last available page.
+        numberOfTheCurrentPage = theQuantityOfThePages;
+    }
     const currentListOfProductsOnTheSpecificPage = returnTheProductsOfThePage(filteredByName, numberOfTheCurrentPage);
     renderAdminProducts(currentListOfProductsOnTheSpecificPage);
     renderThePageBtns(filteredByName);
@@ -92,7 +100,7 @@ function showFilteredProductsByCategory(category){
     if(!listOfAdminProducts){
         return;
     }
-    const currentList = listOfAdminProducts.filter((product) => product.category.toLowerCase() === category);
+    const currentList = filterByCategory(listOfAdminProducts, category);
     currentCategory = category;
     showCurrentListOfProducts(currentList);
 }

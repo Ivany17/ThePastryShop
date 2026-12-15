@@ -163,7 +163,7 @@ export function returnTheProductsOfThePage(listOfProducts, pageNumber){
     return listOfProducts.slice(theFirstIndexOnThePage, theFirstIndexOnThePage + quantityOfProductsOnThePage);
 }
 
-function returnTheQuantityOfThePages(listOfProducts){
+export function returnTheQuantityOfThePages(listOfProducts){
     return Math.ceil(listOfProducts.length / quantityOfProductsOnThePage);
 }
 
@@ -172,6 +172,14 @@ export function renderThePageBtns(listOfProducts){
     const thePageBtnNumbers = Array.from({ length: theQuantityOfThePages }, (emptyPlace, index) => index + 1); // Adds 1 to each `index`, because positions in the list are counted starting from 0, while page numbers start from 1.
     const pageBtnHTML = thePageBtnNumbers.map((page) => {return `<button data-page="${page}">${page}</button>`;}).join('');
     pageBtnsContainer.innerHTML = pageBtnHTML;
+}
+
+export function filterByName(listOfProducts, searchText){
+    return listOfProducts.filter((product) => product.name.toLowerCase().includes(removeExtraSpaces(searchText.toLowerCase())));
+}
+
+export function filterByCategory(listOfProducts, category){
+    return listOfProducts.filter((product) => product.category.toLowerCase() === category);
 }
 
 // Replaces dangerous characters with safe ones before they reach `innerHTML`, ensuring the text is displayed as plain text.

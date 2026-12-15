@@ -7,7 +7,6 @@ import { // Thanks to imports, the file can access the functions and variables f
     findProductById,
     showToastMessage,
     capitalizeEachWord,
-    removeExtraSpaces,
     showPriceWithTwoDecimalPlaces,
     showErrorMessage,
     escapeHTML,
@@ -15,7 +14,9 @@ import { // Thanks to imports, the file can access the functions and variables f
     sortFromNewToOld,
     returnTheProductsOfThePage,
     renderThePageBtns,
-    attachAnEventListenerToPageBtns
+    attachAnEventListenerToPageBtns,
+    filterByName,
+    filterByCategory
 } from './shared.js';
 import {
     loadProductsInTheCart,
@@ -47,7 +48,7 @@ function filterAndRenderByName(){
     if(!currentShopProductsByCategory){ // If the list of products fails to load for any reason, the `return` prevents `.filter` from being called on `undefined`.
         return;
     }
-    const filteredByName = currentShopProductsByCategory.filter((product) => product.name.toLowerCase().includes(removeExtraSpaces(searchShopProducts.value.toLowerCase()))); // Search only in a certain category.
+    const filteredByName = filterByName(currentShopProductsByCategory, searchShopProducts.value);
     const currentListOfProductsOnTheSpecificPage = returnTheProductsOfThePage(filteredByName, numberOfTheCurrentPage);
     renderShopProducts(currentListOfProductsOnTheSpecificPage);
     renderThePageBtns(filteredByName);
@@ -80,7 +81,7 @@ function showFilteredProductsByCategory(category){
     if(!listOfShopProducts){
         return;
     }
-    const currentList = listOfShopProducts.filter((product) => product.category.toLowerCase() === category);
+    const currentList = filterByCategory(listOfShopProducts, category);
     showCurrentListOfProducts(currentList);
 }
 
