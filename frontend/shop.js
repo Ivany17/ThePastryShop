@@ -44,6 +44,12 @@ searchShopProducts.addEventListener('input', () => {
     filterAndRenderByName();
 });
 
+document.addEventListener('visibilitychange', () => {
+    if(document.visibilityState === 'visible'){
+        loadProducts();
+    }
+});
+
 function filterAndRenderByName(){
     if(!currentShopProductsByCategory){ // If the list of products fails to load for any reason, the `return` prevents `.filter` from being called on `undefined`.
         return;
