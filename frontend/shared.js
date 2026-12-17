@@ -163,7 +163,7 @@ export function returnTheProductsOfThePage(listOfProducts, pageNumber){
     return listOfProducts.slice(theFirstIndexOnThePage, theFirstIndexOnThePage + quantityOfProductsOnThePage);
 }
 
-export function returnTheQuantityOfThePages(listOfProducts){
+function returnTheQuantityOfThePages(listOfProducts){
     return Math.ceil(listOfProducts.length / quantityOfProductsOnThePage);
 }
 
@@ -180,6 +180,14 @@ export function filterByName(listOfProducts, searchText){
 
 export function filterByCategory(listOfProducts, category){
     return listOfProducts.filter((product) => product.category.toLowerCase() === category);
+}
+
+export function returnTheNumberOfTheExistingPage(listOfProducts, pageNumber){
+    const theQuantityOfThePages = returnTheQuantityOfThePages(listOfProducts);
+    if(pageNumber > theQuantityOfThePages && theQuantityOfThePages > 0){
+        pageNumber = theQuantityOfThePages;
+    }
+    return pageNumber;
 }
 
 // Replaces dangerous characters with safe ones before they reach `innerHTML`, ensuring the text is displayed as plain text.

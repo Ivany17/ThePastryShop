@@ -17,15 +17,15 @@ import { // Thanks to imports, the file can access the functions and variables f
     returnTheProductsOfThePage,
     renderThePageBtns,
     attachAnEventListenerToPageBtns,
-    returnTheQuantityOfThePages,
     filterByName,
-    filterByCategory
+    filterByCategory,
+    returnTheNumberOfTheExistingPage
 } from './shared.js';
 
 let currentEditId;
 let listOfAdminProducts;
 let currentAdminProductsByCategory; // Stores the current list of products in a certain category.
-let currentCategory = null; // Stores the selected category. After adding, editing, or deleting a product, the user remains in the current category. `null` indicates that no specific category has been selected.
+let currentCategory = null; // Stores the selected category, so that it stays after adding, editing, or deleting a product. `null` or an empty string means that no category is selected.
 let numberOfTheCurrentPage = 1;
 const adminProductsContainer = document.getElementById('products-container');
 const inputNameOfTheProduct = document.getElementById('input-name-of-the-product');
@@ -58,17 +58,9 @@ searchAdminProducts.addEventListener('input', () => {
 
 attachAnEventListenerToHeaderBtns((categoryOfHeaderBtn) => {
     numberOfTheCurrentPage = 1;
-    if(categoryOfHeaderBtn === ''){
-        if(!listOfAdminProducts){
-            return;
-        }
-        currentCategory = null;
-        searchAdminProducts.value = '';
-        showCurrentListOfProducts(listOfAdminProducts);
-        return;
-    }
     searchAdminProducts.value = '';
-    showFilteredProductsByCategory(categoryOfHeaderBtn);
+    currentCategory = categoryOfHeaderBtn;
+    showProductsOfChosenCategory();
 });
 
 attachAnEventListenerToPageBtns((pageNumber) => {
@@ -82,10 +74,7 @@ function filterAndShowByName(){
         return;
     }
     const filteredByName = filterByName(currentAdminProductsByCategory, searchAdminProducts.value);
-    const theQuantityOfThePages = returnTheQuantityOfThePages(filteredByName);
-    if(numberOfTheCurrentPage > theQuantityOfThePages && theQuantityOfThePages > 0){ // After a product is deleted, the admin should be taken to the last available page.
-        numberOfTheCurrentPage = theQuantityOfThePages;
-    }
+    numberOfTheCurrentPage = returnTheNumberOfTheExistingPage(filteredByName, numberOfTheCurrentPage);
     const currentListOfProductsOnTheSpecificPage = returnTheProductsOfThePage(filteredByName, numberOfTheCurrentPage);
     renderAdminProducts(currentListOfProductsOnTheSpecificPage);
     renderThePageBtns(filteredByName);
@@ -96,13 +85,13 @@ function showCurrentListOfProducts(currentListOfProducts){
     filterAndShowByName();
 }
 
-function showFilteredProductsByCategory(category){
+// Shows the products of the chosen category, or all products if no category is chosen.
+function showProductsOfChosenCategory(){
     if(!listOfAdminProducts){
         return;
     }
-    const currentList = filterByCategory(listOfAdminProducts, category);
-    currentCategory = category;
-    showCurrentListOfProducts(currentList);
+    const productsToShow = currentCategory ? filterByCategory(listOfAdminProducts, currentCategory) : listOfAdminProducts;
+    showCurrentListOfProducts(productsToShow);
 }
 
 async function loadAdminProducts(){
@@ -111,17 +100,15 @@ async function loadAdminProducts(){
         if(!getResponse.ok){ // An unreachable server is handled by `catch`, so a server error response is stopped here before it is read as a list.
             adminProductsContainer.innerHTML = 'Failed to load products. The server returned an error.';
             console.error(`Failed to load the products. The server returned an error with ${getResponse.status}`);
+            renderThePageBtns([]);
             return;
         }
         listOfAdminProducts = await getResponse.json();
-        if(currentCategory){
-            showFilteredProductsByCategory(currentCategory);
-        } else {
-            showCurrentListOfProducts(listOfAdminProducts);
-        }
+        showProductsOfChosenCategory();
     } catch (error){
         adminProductsContainer.innerHTML = 'Failed to load products. Check if the server is running.';
         console.error(error); // Output the actual cause of the error to the console for the developer.
+        renderThePageBtns([]);
     }
 }
 

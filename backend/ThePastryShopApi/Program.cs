@@ -99,19 +99,15 @@ app.MapPut("/api/products/{id}", async (AppDbContext dbContext, int id, ProductF
     return Results.NotFound();
 });
 
-// Remove cards from the cart for products that are no longer in the database; update the data in the remaining cards based on the database; return the cart.
+// Update the data in the cards based on the database; remove cards for products that are no longer in the database; return the cart.
 app.MapGet("/api/cart", (AppDbContext dbContext) =>
 {
-    cart.RemoveAll(cartItem =>
-    {
-        int? productId = cartItem.ProductItem?.Id;
-        return !dbContext.Products.Any(product => product.Id == productId);
-    });
     foreach (var cartItem in cart)
     {
         int? productId = cartItem.ProductItem?.Id;
         cartItem.ProductItem = dbContext.Products.FirstOrDefault(product => product.Id == productId);
     }
+    cart.RemoveAll(cartItem => cartItem.ProductItem == null);
     return Results.Ok(cart);
 });
 

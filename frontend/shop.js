@@ -16,21 +16,23 @@ import { // Thanks to imports, the file can access the functions and variables f
     renderThePageBtns,
     attachAnEventListenerToPageBtns,
     filterByName,
-    filterByCategory
+    filterByCategory,
+    returnTheNumberOfTheExistingPage
 } from './shared.js';
 import {
     loadProductsInTheCart,
     launchTheCart
 } from './cart.js';
 
-let listOfShopProducts;
-let currentShopProductsByCategory; // Stores the current list of products in a certain category.
-let numberOfTheCurrentPage = 1;
 const queryString = window.location.search; // Get the `queryString`, the part of the address starting from `?`, including it.
 const params = new URLSearchParams(queryString); // Make an object from the `queryString` to read the value of the `category` parameter.
 const categoryParam = params.get('category'); // Retrieve the value of the `category` parameter from the address (or `null` if the parameter is missing), so that the shop immediately displays products from only that category.
 const shopProductsContainer = document.getElementById('products-container');
 const errorLoadingProductsPhrase = `We couldn't load the products. Please try again later.`;
+let listOfShopProducts;
+let currentShopProductsByCategory; // Stores the current list of products in a certain category.
+let numberOfTheCurrentPage = 1;
+let chosenCategory = categoryParam?.toLowerCase();
 
 renderHeader('shop');
 renderFooter('shop');
@@ -44,9 +46,10 @@ searchShopProducts.addEventListener('input', () => {
     filterAndRenderByName();
 });
 
-document.addEventListener('visibilitychange', () => {
+document.addEventListener('visibilitychange', () => { // Updates the product list and cart when returning to the tab.
     if(document.visibilityState === 'visible'){
         loadProducts();
+        loadProductsInTheCart();
     }
 });
 
@@ -55,6 +58,7 @@ function filterAndRenderByName(){
         return;
     }
     const filteredByName = filterByName(currentShopProductsByCategory, searchShopProducts.value);
+    numberOfTheCurrentPage = returnTheNumberOfTheExistingPage(filteredByName, numberOfTheCurrentPage);
     const currentListOfProductsOnTheSpecificPage = returnTheProductsOfThePage(filteredByName, numberOfTheCurrentPage);
     renderShopProducts(currentListOfProductsOnTheSpecificPage);
     renderThePageBtns(filteredByName);
@@ -62,14 +66,9 @@ function filterAndRenderByName(){
 
 attachAnEventListenerToHeaderBtns((categoryOfHeaderBtn) => {
     numberOfTheCurrentPage = 1;
-    if(categoryOfHeaderBtn === ''){
-        if(!listOfShopProducts){
-            return;
-        }
-        showCurrentListOfProducts(listOfShopProducts);
-        return;
-    }
-    showFilteredProductsByCategory(categoryOfHeaderBtn);
+    searchShopProducts.value = '';
+    chosenCategory = categoryOfHeaderBtn;
+    showProductsOfChosenCategory();
 });
 
 attachAnEventListenerToPageBtns((pageNumber) => {
@@ -79,16 +78,16 @@ attachAnEventListenerToPageBtns((pageNumber) => {
 
 function showCurrentListOfProducts(currentListOfProducts){
     currentShopProductsByCategory = sortFromNewToOld(currentListOfProducts); // The sorted list is stored here so that search filters it and keeps the newest-first order.
-    searchShopProducts.value = '';
     filterAndRenderByName();
 }
 
-function showFilteredProductsByCategory(category){
+// Shows the products of the chosen category, or all products if no category is chosen.
+function showProductsOfChosenCategory(){
     if(!listOfShopProducts){
         return;
     }
-    const currentList = filterByCategory(listOfShopProducts, category);
-    showCurrentListOfProducts(currentList);
+    const productsToShow = chosenCategory ? filterByCategory(listOfShopProducts, chosenCategory) : listOfShopProducts;
+    showCurrentListOfProducts(productsToShow);
 }
 
 async function addProductToTheCart(addBtn){
@@ -124,17 +123,15 @@ async function loadProducts(){
         if(!getResponse.ok){ // An unreachable server is handled by `catch`, so a server error response is stopped here before it is read as a list.
             shopProductsContainer.innerHTML = errorLoadingProductsPhrase;
             console.error(`Failed to load the products. The server returned an error with ${getResponse.status}`);
+            renderThePageBtns([]);
             return;
         }
         listOfShopProducts = await getResponse.json();
-        if(!categoryParam){ // If the `category` parameter is missing from the address or is empty, then all products are displayed.
-            showCurrentListOfProducts(listOfShopProducts);
-        } else {
-            showFilteredProductsByCategory(categoryParam.toLowerCase());
-        }
+        showProductsOfChosenCategory();
     } catch (error){
         shopProductsContainer.innerHTML = errorLoadingProductsPhrase;
         console.error(error); // Output the actual cause of the error to the console for the developer.
+        renderThePageBtns([]);
     }
 }
 
