@@ -3,9 +3,7 @@ export const serverAddress = 'http://localhost:5160';
 
 export const somethingWentWrongPhrase = 'Something went wrong. Please try again';
 
-const logoHTML = `<a href="index.html">
-        <h2>Charodiya</h2>
-    </a>`;
+const logoHTML = '<a href="index.html">Charodiya</a>';
 
 const navHTML = `<nav>
         <button data-category="">All</button>
@@ -96,13 +94,13 @@ export function removeExtraSpaces(phrase){
     return phrase.trim().replace(/\s+/g, ' '); // Remove extra spaces in the middle using `replace()` and at the beginning and at the end of a phrase using `trim()`, ensuring the extra spaces do not affect the search and do not reach the server.
 }
 
-export function hasTheFormEmptyFields(filledForm){
+export function hasTheFormInvalidFields(filledForm){
     return filledForm.Name.length === 0 || filledForm.Description.length === 0 || Number.isNaN(filledForm.Price) || filledForm.Price <= 0;
 }
 
 // Returns a price as text for display only, so that every price in the project looks the same and the format can be changed in one place.
-export function showPriceWithTwoDecimalPlaces(price){
-    return price.toFixed(2); // Round the number using `.toFixed()` to remove floating-point tails like `299.96999999999997`; return text with exactly two digits after the decimal point.
+export function returnPriceWithTwoDecimalPlaces(price){
+    return price.toFixed(2); // Round with `toFixed()` to remove floating-point tails like `299.96999999999997`.
 }
 
 export function showErrorMessage(toastErrorMsg, consoleErrorMsg){
@@ -175,7 +173,8 @@ export function renderThePageBtns(listOfProducts){
 }
 
 export function filterByName(listOfProducts, searchText){
-    return listOfProducts.filter((product) => product.name.toLowerCase().includes(removeExtraSpaces(searchText.toLowerCase())));
+    const cleanedSearchText = removeExtraSpaces(searchText.toLowerCase());
+    return listOfProducts.filter((product) => product.name.toLowerCase().includes(cleanedSearchText));
 }
 
 export function filterByCategory(listOfProducts, category){
@@ -190,34 +189,13 @@ export function returnTheNumberOfTheExistingPage(listOfProducts, pageNumber){
     return pageNumber;
 }
 
-// Replaces dangerous characters with safe ones before they reach `innerHTML`, ensuring the text is displayed as plain text.
-// The replacement for the ampersand (`&`) must come first, because the safe codes for other characters also contain an ampersand.
-function replaceAmpersand(text){
-    return text.replaceAll('&', '&amp;');
-}
-
-function replaceLeftAngleBracket(text){
-    return text.replaceAll('<', '&lt;');
-}
-
-function replaceRightAngleBracket(text){
-    return text.replaceAll('>', '&gt;');
-}
-
-function replaceDoubleQuote(text){
-    return text.replaceAll('"', '&quot;');
-}
-
-function replaceSingleQuote(text){
-    return text.replaceAll(`'`, '&#39;');
-}
-
-// Combines the five escape functions into a chain and invokes them in the correct order to escape text before inserting it into `innerHTML`.
+// Replaces dangerous characters with safe ones so that text inserted into `innerHTML` is displayed as plain text.
+// The ampersand (`&`) is replaced first, because the safe codes of the other characters also contain it.
 export function escapeHTML(text){
-    const ampersand = replaceAmpersand(text);
-    const leftAngleBracket = replaceLeftAngleBracket(ampersand);
-    const rightAngleBracket = replaceRightAngleBracket(leftAngleBracket);
-    const doubleQuote = replaceDoubleQuote(rightAngleBracket);
-    const singleQuote = replaceSingleQuote(doubleQuote);
-    return singleQuote;
+    return text
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll(`'`, '&#39;');
 }

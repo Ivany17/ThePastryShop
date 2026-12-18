@@ -4,7 +4,7 @@ import { // Thanks to imports, the file can access the functions and variables f
     somethingWentWrongPhrase,
     showToastMessage,
     capitalizeEachWord,
-    showPriceWithTwoDecimalPlaces,
+    returnPriceWithTwoDecimalPlaces,
     showErrorMessage,
     escapeHTML,
     getButtonId
@@ -46,14 +46,14 @@ async function changeProductQuantity(quantityBtn){
     };
     quantityBtn.disabled = true; // Disable the button to prevent sending new requests before the previous one has been processed.
     try {
-        const putResponseBtn = await fetch(`${serverAddress}/api/cart/${quantityBtn.dataset.id}`, {
+        const putQuantityResponse = await fetch(`${serverAddress}/api/cart/${quantityBtn.dataset.id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(changedQuantity),
         });
         await loadProductsInTheCart(); // `changeProductQuantity` waits for the cart to load and re-render, ensuring that the error message `somethingWentWrongPhrase` appears only after that.
-        if(!putResponseBtn.ok){
-            showErrorMessage(somethingWentWrongPhrase, `Failed to change the quantity of the product in the cart. The server returned an error with ${putResponseBtn.status}`);
+        if(!putQuantityResponse.ok){
+            showErrorMessage(somethingWentWrongPhrase, `Failed to change the quantity of the product in the cart. The server returned an error with ${putQuantityResponse.status}`);
         }
     } catch (error){
         showErrorMessage(somethingWentWrongPhrase, error);
@@ -106,13 +106,13 @@ containerForCards.addEventListener('change', async (event) => { // The event `ch
         IsSelected: checkedCheckboxInTheCart.checked, // The property `IsSelected` is from the class `UpdateSelectedRequest` in `Program.cs`.
     };
     try {
-        const putResponseChecked = await fetch(`${serverAddress}/api/cart/${checkedCheckboxInTheCart.dataset.id}/checkbox`, {
+        const putCheckboxResponse = await fetch(`${serverAddress}/api/cart/${checkedCheckboxInTheCart.dataset.id}/checkbox`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(checkboxStateObject),
         });
-        if(!putResponseChecked.ok){
-            showErrorMessage(somethingWentWrongPhrase, `Failed to change the checkbox state in the cart. The server returned an error with ${putResponseChecked.status}`);
+        if(!putCheckboxResponse.ok){
+            showErrorMessage(somethingWentWrongPhrase, `Failed to change the checkbox state in the cart. The server returned an error with ${putCheckboxResponse.status}`);
         }
     } catch (error){
         showErrorMessage(somethingWentWrongPhrase, error);
@@ -151,7 +151,7 @@ export async function loadProductsInTheCart(){
         renderProductsInTheCart(cartData, totalPrice);
         const listOfSelectedCards = findTheSelectedCards(cartData);
         const totalPriceOfSelectedCards = sumThePricesInTheCart(listOfSelectedCards);
-        buyBtn.textContent = `Buy for ${showPriceWithTwoDecimalPlaces(totalPriceOfSelectedCards)} ₴`;
+        buyBtn.textContent = `Buy for ${returnPriceWithTwoDecimalPlaces(totalPriceOfSelectedCards)} ₴`;
         buyBtn.disabled = (listOfSelectedCards.length === 0); // If no cards are selected, the condition becomes `true`, which makes the button inactive, since the `disabled` property itself relies on `true`/`false` conditions.
     } catch (error){
         renderCartAfterLoadingError();
@@ -167,7 +167,7 @@ function renderCartAfterLoadingError(){
 }
 
 function renderProductsInTheCart(listOfCards, sumOfProductPrices){
-    containerForTotalPrice.textContent = `Total price in the cart: ${showPriceWithTwoDecimalPlaces(sumOfProductPrices)} ₴`;
+    containerForTotalPrice.textContent = `Total price in the cart: ${returnPriceWithTwoDecimalPlaces(sumOfProductPrices)} ₴`;
     if(listOfCards.length === 0){
         containerForCards.innerHTML = 'The cart is empty.';
         return;
@@ -186,13 +186,13 @@ function renderProductsInTheCart(listOfCards, sumOfProductPrices){
                     <input type="checkbox" class="checked-product-in-the-cart" data-id="${idOfTheProduct}" ${checkInTag}> Select ${nameOfProductForHTML} for purchase
                 </label>
                 <button class="remove-btn" data-id="${idOfTheProduct}" aria-label="Remove ${nameOfProductForHTML} from the cart">Remove</button>
-                <h3>${nameOfProductForHTML}</h3>
+                <h2>${nameOfProductForHTML}</h2>
                 <p>${escapeHTML(capitalizeEachWord(productInTheCard.category))}</p>
                 <p>${escapeHTML(productInTheCard.description)}</p>
                 <button class="minus-btn" data-id="${idOfTheProduct}" aria-label="Decrease quantity of ${nameOfProductForHTML}" ${disabledInTag}>-</button>
                 <p>${cardInTheCart.quantity}</p>
                 <button class="plus-btn" data-id="${idOfTheProduct}" aria-label="Increase quantity of ${nameOfProductForHTML}">+</button>
-                <p>${showPriceWithTwoDecimalPlaces(productInTheCard.price * cardInTheCart.quantity)} ₴</p>
+                <p>${returnPriceWithTwoDecimalPlaces(productInTheCard.price * cardInTheCart.quantity)} ₴</p>
             </div>
         `;
     }).join('');

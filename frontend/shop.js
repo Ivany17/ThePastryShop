@@ -7,7 +7,7 @@ import { // Thanks to imports, the file can access the functions and variables f
     findProductById,
     showToastMessage,
     capitalizeEachWord,
-    showPriceWithTwoDecimalPlaces,
+    returnPriceWithTwoDecimalPlaces,
     showErrorMessage,
     escapeHTML,
     attachAnEventListenerToHeaderBtns,
@@ -149,10 +149,10 @@ function renderShopProducts(productsArray){
         // The Add button has an `aria-label` so that a screen reader can announce which product the button belongs to.
         return `
             <div class="product-card">
-                <h3>${nameOfProductForHTML}</h3>
+                <h2>${nameOfProductForHTML}</h2>
                 <p>${escapeHTML(capitalizeEachWord(product.category))}</p>
                 <p>${escapeHTML(product.description)}</p>
-                <p>${showPriceWithTwoDecimalPlaces(product.price)} ₴</p>
+                <p>${returnPriceWithTwoDecimalPlaces(product.price)} ₴</p>
                 <button class="add-btn" data-id="${product.id}" aria-label="Add ${nameOfProductForHTML} to the cart">Add</button>
             </div>
         `;

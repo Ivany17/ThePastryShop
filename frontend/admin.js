@@ -7,8 +7,8 @@ import { // Thanks to imports, the file can access the functions and variables f
     showToastMessage,
     capitalizeEachWord,
     removeExtraSpaces,
-    hasTheFormEmptyFields,
-    showPriceWithTwoDecimalPlaces,
+    hasTheFormInvalidFields,
+    returnPriceWithTwoDecimalPlaces,
     showErrorMessage,
     escapeHTML,
     attachAnEventListenerToHeaderBtns,
@@ -25,7 +25,7 @@ import { // Thanks to imports, the file can access the functions and variables f
 let currentEditId;
 let listOfAdminProducts;
 let currentAdminProductsByCategory; // Stores the current list of products in a certain category.
-let currentCategory = null; // Stores the selected category, so that it stays after adding, editing, or deleting a product. `null` or an empty string means that no category is selected.
+let chosenCategory = null; // Stores the selected category, so that it stays after adding, editing, or deleting a product. `null` or an empty string means that no category is selected.
 let numberOfTheCurrentPage = 1;
 const adminProductsContainer = document.getElementById('products-container');
 const inputNameOfTheProduct = document.getElementById('input-name-of-the-product');
@@ -53,23 +53,23 @@ const searchAdminProducts = document.getElementById('search-products');
 
 searchAdminProducts.addEventListener('input', () => {
     numberOfTheCurrentPage = 1;
-    filterAndShowByName();
+    filterAndRenderByName();
 });
 
 attachAnEventListenerToHeaderBtns((categoryOfHeaderBtn) => {
     numberOfTheCurrentPage = 1;
     searchAdminProducts.value = '';
-    currentCategory = categoryOfHeaderBtn;
+    chosenCategory = categoryOfHeaderBtn;
     showProductsOfChosenCategory();
 });
 
 attachAnEventListenerToPageBtns((pageNumber) => {
     numberOfTheCurrentPage = pageNumber;
-    filterAndShowByName();
+    filterAndRenderByName();
 });
 
 // Filters products by name, shows products on the current page, and renders the page buttons.
-function filterAndShowByName(){
+function filterAndRenderByName(){
     if(!currentAdminProductsByCategory){ // If the list of products fails to load for any reason, the `return` prevents `.filter` from being called on `undefined`.
         return;
     }
@@ -82,7 +82,7 @@ function filterAndShowByName(){
 
 function showCurrentListOfProducts(currentListOfProducts){
     currentAdminProductsByCategory = sortFromNewToOld(currentListOfProducts); // The sorted list is stored here so that search filters it and keeps the newest-first order.
-    filterAndShowByName();
+    filterAndRenderByName();
 }
 
 // Shows the products of the chosen category, or all products if no category is chosen.
@@ -90,7 +90,7 @@ function showProductsOfChosenCategory(){
     if(!listOfAdminProducts){
         return;
     }
-    const productsToShow = currentCategory ? filterByCategory(listOfAdminProducts, currentCategory) : listOfAdminProducts;
+    const productsToShow = chosenCategory ? filterByCategory(listOfAdminProducts, chosenCategory) : listOfAdminProducts;
     showCurrentListOfProducts(productsToShow);
 }
 
@@ -126,10 +126,10 @@ function renderAdminProducts(productsArray){
         // The Delete and Edit buttons have an `aria-label` so that a screen reader can announce which product the button belongs to.
         return `
             <div class="product-card">
-                <h3>${nameOfProductForHTML}</h3>
+                <h2>${nameOfProductForHTML}</h2>
                 <p>${escapeHTML(capitalizeEachWord(product.category))}</p>
                 <p>${escapeHTML(product.description)}</p>
-                <p>${showPriceWithTwoDecimalPlaces(product.price)} ₴</p>
+                <p>${returnPriceWithTwoDecimalPlaces(product.price)} ₴</p>
                 <button class="delete-btn" data-id="${product.id}" aria-label="Delete ${nameOfProductForHTML} from the list">Delete</button>
                 <button class="edit-btn" data-id="${product.id}" aria-label="Edit ${nameOfProductForHTML}">Edit</button>
             </div>
@@ -201,7 +201,7 @@ addProductBtn.addEventListener('click', async () => {
         Price: parseFloat(inputPriceOfTheProduct.value),
         PhotoLinks: [inputPhotoOfTheProduct.value],
     };
-    if(hasTheFormEmptyFields(newProduct)){
+    if(hasTheFormInvalidFields(newProduct)){
         showToastMessage(filledFieldsAndPositivePricePhrase);
         return;
     }
@@ -240,7 +240,7 @@ saveChangesBtn.addEventListener('click', async () => {
         Price: parseFloat(editPriceOfTheProduct.value),
         PhotoLinks: [editPhotoOfTheProduct.value],
     };
-    if(hasTheFormEmptyFields(changedProduct)){
+    if(hasTheFormInvalidFields(changedProduct)){
         showToastMessage(filledFieldsAndPositivePricePhrase);
         return;
     }
