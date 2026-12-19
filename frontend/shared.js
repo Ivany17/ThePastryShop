@@ -1,7 +1,7 @@
 // shared.js
 export const serverAddress = 'http://localhost:5160';
 
-export const somethingWentWrongPhrase = 'Something went wrong. Please try again';
+export const somethingWentWrongPhrase = 'Something went wrong. Please try again.';
 
 const logoHTML = '<a href="index.html">Charodiya</a>';
 

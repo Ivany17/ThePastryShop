@@ -17,7 +17,7 @@ const containerForCards = document.getElementById('container-for-cards');
 const buyBtn = document.getElementById('buy-btn');
 const errorLoadingCartPhrase = `We couldn't load the cart. Please try again later.`;
 
-// Looks for the `cartBtn` and attaches a click handler to it. It is called only after the `cartBtn` is created, because otherwise `getElementById` would return `null`. The click handler toggles the cart: if the cart is closed, it opens it and loads the product cards in the cart; if it is open, it closes it.
+// Attaches a click handler to the cart button that opens or closes the cart and loads its cards when it opens.
 export function launchTheCart(){
     const cartBtn = document.getElementById('cart-btn');
     cartBtn.addEventListener('click', () => {
@@ -146,7 +146,7 @@ export async function loadProductsInTheCart(){
             console.error(`Failed to load the cart. The server returned an error with ${getCartResponse.status}`);
             return;
         }
-        cartData = await getCartResponse.json(); // Convert the JSON into an object so that it can be used later.
+        cartData = await getCartResponse.json(); // Convert the JSON into a list of cards so that it can be used later.
         const totalPrice = sumThePricesInTheCart(cartData);
         renderProductsInTheCart(cartData, totalPrice);
         const listOfSelectedCards = findTheSelectedCards(cartData);

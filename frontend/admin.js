@@ -42,7 +42,7 @@ const editProductCategories = document.getElementById('edit-product-categories')
 const editPhotoOfTheProduct = document.getElementById('edit-photo-of-the-product');
 const saveChangesBtn = document.getElementById('save-changes-btn');
 const cancelBtn = document.getElementById('cancel-btn');
-const filledFieldsAndPositivePricePhrase = 'All fields must be filled in. The price must be greater than 0';
+const filledFieldsAndPositivePricePhrase = 'All fields must be filled in. The price must be greater than 0.';
 
 closeEditWindow();
 
@@ -68,7 +68,7 @@ attachAnEventListenerToPageBtns((pageNumber) => {
     filterAndRenderByName();
 });
 
-// Filters products by name, shows products on the current page, and renders the page buttons.
+// Filters products by name, corrects the current page number if it no longer exists, shows products on the current page, and renders the page buttons.
 function filterAndRenderByName(){
     if(!currentAdminProductsByCategory){ // If the list of products fails to load for any reason, the `return` prevents `.filter` from being called on `undefined`.
         return;
@@ -112,16 +112,16 @@ async function loadAdminProducts(){
     }
 }
 
-function renderAdminProducts(productsArray){
+function renderAdminProducts(listOfProducts){
     if(listOfAdminProducts.length === 0){ // If there are no products from the server at all, this check runs first; otherwise, the message `No products found.` would be shown instead.
         adminProductsContainer.innerHTML = 'There are no products yet.';
         return;
     }
-    if(productsArray.length === 0){ // There are products in the list, but none of them match the current search or category, so the administrator sees a "not found" message.
+    if(listOfProducts.length === 0){ // There are products in the list, but none of them match the current search or category, so the administrator sees a "not found" message.
         adminProductsContainer.innerHTML = 'No products found.';
         return;
     }
-    const productsHTML = productsArray.map((product) => { // Capitalize the first letter in every word in the name and the category for display only (the product data doesn't change).
+    const productsHTML = listOfProducts.map((product) => { // Capitalize the first letter in every word in the name and the category for display only (the product data doesn't change).
         const nameOfProductForHTML = escapeHTML(capitalizeEachWord(product.name));
         // The Delete and Edit buttons have an `aria-label` so that a screen reader can announce which product the button belongs to.
         return `

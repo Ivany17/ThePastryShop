@@ -53,6 +53,7 @@ document.addEventListener('visibilitychange', () => { // Updates the product lis
     }
 });
 
+// Filters products by name, corrects the current page number if it no longer exists, shows products on the current page, and renders the page buttons.
 function filterAndRenderByName(){
     if(!currentShopProductsByCategory){ // If the list of products fails to load for any reason, the `return` prevents `.filter` from being called on `undefined`.
         return;
@@ -135,16 +136,16 @@ async function loadProducts(){
     }
 }
 
-function renderShopProducts(productsArray){
+function renderShopProducts(listOfProducts){
     if(listOfShopProducts.length === 0){ // If the shop contains no products, this check is performed first; otherwise, the user would see the wrong message.
         shopProductsContainer.innerHTML = 'Sorry, our products are coming soon. Please check back later.';
         return;
     }
-    if(productsArray.length === 0){ // There are products in the shop, but none of them match the current search or category, so the user sees a "not found" message.
+    if(listOfProducts.length === 0){ // There are products in the shop, but none of them match the current search or category, so the user sees a "not found" message.
         shopProductsContainer.innerHTML = 'Unfortunately, this product was not found. Try searching for another product.';
         return;
     }
-    const productsHTML = productsArray.map((product) => { // Capitalize the first letter in every word in the name and the category for display only (the product data doesn't change).
+    const productsHTML = listOfProducts.map((product) => { // Capitalize the first letter in every word in the name and the category for display only (the product data doesn't change).
         const nameOfProductForHTML = escapeHTML(capitalizeEachWord(product.name));
         // The Add button has an `aria-label` so that a screen reader can announce which product the button belongs to.
         return `

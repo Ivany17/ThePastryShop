@@ -1,4 +1,6 @@
 // Program.cs
+using System.Text.RegularExpressions;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddEndpointsApiExplorer();
@@ -131,7 +133,7 @@ app.MapPost("/api/cart/{id}", (AppDbContext dbContext, int id) =>
                 AddedAt = DateTime.UtcNow,
                 IsSelected = false,
             };
-            cart.Add(productCardInTheCart); // The `cart` is a list, while `SaveChangesAsync` is only needed for the database.
+            cart.Add(productCardInTheCart); // The `cart` is a list in memory, not a database table, so `SaveChangesAsync` is not needed.
         }
         return Results.Ok(productCardInTheCart);
     }
@@ -185,11 +187,16 @@ app.MapDelete("/api/cart/{id}", (int id) =>
     return Results.NotFound();
 });
 
-// Cleans extra spaces in the name and description; cleans extra spaces in the category and converts it to lowercase; `null` becomes an empty string so that `Trim()` does not fail and the validation rejects it later.
+string RemoveExtraSpaces(string productInformation)
+{
+    return Regex.Replace(productInformation, @"\s+", " ").Trim(); // The pattern `\s+` matches any group of whitespace characters in a row; `Trim()` then removes the single space left at the start and end.
+}
+
+// Removes extra spaces in the name and description, including those between words; removes spaces at the start and end of the category and converts it to lowercase; `null` becomes an empty string so that the cleaning does not fail and the validation rejects it later.
 void CleanTheFrontendData(ProductFromBody productFromBody)
 {
-    productFromBody.Name = productFromBody.Name?.Trim() ?? "";
-    productFromBody.Description = productFromBody.Description?.Trim() ?? "";
+    productFromBody.Name = RemoveExtraSpaces(productFromBody.Name ?? "");
+    productFromBody.Description = RemoveExtraSpaces(productFromBody.Description ?? "");
     productFromBody.Category = productFromBody.Category?.ToLower().Trim() ?? "";
 }
 
@@ -235,13 +242,13 @@ public class ProductFromBody
     public decimal Price { get; set; }
 }
 
-// New quantity of the product in the product card in the cart sent by the frontend.
+// New quantity for a product card in the cart, sent by the frontend.
 public class UpdateQuantityRequest
 {
     public int UpdateQuantity { get; set; }
 }
 
-// The current state of the checkbox from the product card in the cart sent by the frontend.
+// New checkbox state for a product card in the cart, sent by the frontend.
 public class UpdateSelectedRequest
 {
     public bool IsSelected { get; set; }
