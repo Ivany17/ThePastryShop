@@ -31,6 +31,19 @@ app.UseHttpsRedirection();
 
 List<ProductCardInTheCart> cart = new();
 
+string adminPassword = builder.Configuration["AdminPassword"] ?? throw new InvalidOperationException("There is no password"); // Stores the administrator password; if it is missing, the server stops.
+
+string tokenKey = builder.Configuration["TokenKey"] ?? throw new InvalidOperationException("There is no token key"); // Stores the key required for creating and verifying the token; if it is missing, the server stops.
+
+app.MapPost("/api/login", (PasswordFromFrontend passwordFromFrontend) =>
+{
+    if (passwordFromFrontend.Password != adminPassword)
+    {
+        return Results.Unauthorized();
+    }
+    return Results.Ok();
+});
+
 // Return the list of all products from the database.
 app.MapGet("/api/products", (AppDbContext dbContext) => Results.Ok(dbContext.Products));
 
@@ -197,7 +210,7 @@ void CleanTheFrontendData(ProductFromBody productFromBody)
 {
     productFromBody.Name = RemoveExtraSpaces(productFromBody.Name ?? "");
     productFromBody.Description = RemoveExtraSpaces(productFromBody.Description ?? "");
-    productFromBody.Category = productFromBody.Category?.ToLower().Trim() ?? "";
+    productFromBody.Category = productFromBody.Category?.ToLowerInvariant().Trim() ?? "";
 }
 
 // Validates the category, name, description, and price; it does not make any changes and returns the text of the first error found, or `null` if there are no errors.
@@ -252,4 +265,10 @@ public class UpdateQuantityRequest
 public class UpdateSelectedRequest
 {
     public bool IsSelected { get; set; }
+}
+
+// Description of the data sent by the frontend upon login.
+public class PasswordFromFrontend
+{
+    public string Password { get; set; } = "";
 }

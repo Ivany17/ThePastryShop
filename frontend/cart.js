@@ -10,12 +10,12 @@ import { // Thanks to imports, the file can access the functions and variables f
     getButtonId
 } from './shared.js';
 
-let cartData; // Declare the variable outside so that all functions can use it.
 const cartContainer = document.getElementById('cart-container');
 const containerForTotalPrice = document.getElementById('container-for-total-price');
 const containerForCards = document.getElementById('container-for-cards');
 const buyBtn = document.getElementById('buy-btn');
 const errorLoadingCartPhrase = `We couldn't load the cart. Please try again later.`;
+let cartData; // Declare the variable outside so that all functions can use it.
 
 // Attaches a click handler to the cart button that opens or closes the cart and loads its cards when it opens.
 export function launchTheCart(){

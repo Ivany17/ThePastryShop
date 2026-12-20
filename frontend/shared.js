@@ -168,7 +168,7 @@ function returnTheQuantityOfThePages(listOfProducts){
 export function renderThePageBtns(listOfProducts){
     const theQuantityOfThePages = returnTheQuantityOfThePages(listOfProducts);
     const thePageBtnNumbers = Array.from({ length: theQuantityOfThePages }, (emptyPlace, index) => index + 1); // Adds 1 to each `index`, because positions in the list are counted starting from 0, while page numbers start from 1.
-    const pageBtnHTML = thePageBtnNumbers.map((page) => {return `<button data-page="${page}">${page}</button>`;}).join('');
+    const pageBtnHTML = thePageBtnNumbers.map((page) => `<button data-page="${page}">${page}</button>`).join('');
     pageBtnsContainer.innerHTML = pageBtnHTML;
 }
 
@@ -181,6 +181,7 @@ export function filterByCategory(listOfProducts, category){
     return listOfProducts.filter((product) => product.category.toLowerCase() === category);
 }
 
+// Returns the same page number if such a page exists, the number of the last page if the number is too large, and the same number if there are no pages at all.
 export function returnTheNumberOfTheExistingPage(listOfProducts, pageNumber){
     const theQuantityOfThePages = returnTheQuantityOfThePages(listOfProducts);
     if(pageNumber > theQuantityOfThePages && theQuantityOfThePages > 0){

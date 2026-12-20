@@ -22,11 +22,6 @@ import { // Thanks to imports, the file can access the functions and variables f
     returnTheNumberOfTheExistingPage
 } from './shared.js';
 
-let currentEditId;
-let listOfAdminProducts;
-let currentAdminProductsByCategory; // Stores the current list of products in a certain category.
-let chosenCategory = null; // Stores the selected category, so that it stays after adding, editing, or deleting a product. `null` or an empty string means that no category is selected.
-let numberOfTheCurrentPage = 1;
 const adminProductsContainer = document.getElementById('products-container');
 const inputNameOfTheProduct = document.getElementById('input-name-of-the-product');
 const inputDescriptionOfTheProduct = document.getElementById('input-description-of-the-product');
@@ -43,6 +38,11 @@ const editPhotoOfTheProduct = document.getElementById('edit-photo-of-the-product
 const saveChangesBtn = document.getElementById('save-changes-btn');
 const cancelBtn = document.getElementById('cancel-btn');
 const filledFieldsAndPositivePricePhrase = 'All fields must be filled in. The price must be greater than 0.';
+let currentEditId;
+let listOfAdminProducts;
+let currentAdminProductsByCategory; // Stores the current list of products of the chosen category, or all products if no category is chosen.
+let chosenCategory = null; // Stores the selected category, so that it stays after adding, editing, or deleting a product. `null` or an empty string means that no category is selected.
+let numberOfTheCurrentPage = 1;
 
 closeEditWindow();
 

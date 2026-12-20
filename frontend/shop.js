@@ -30,7 +30,7 @@ const categoryParam = params.get('category'); // Retrieve the value of the `cate
 const shopProductsContainer = document.getElementById('products-container');
 const errorLoadingProductsPhrase = `We couldn't load the products. Please try again later.`;
 let listOfShopProducts;
-let currentShopProductsByCategory; // Stores the current list of products in a certain category.
+let currentShopProductsByCategory; // Stores the current list of products of the chosen category, or all products if no category is chosen.
 let numberOfTheCurrentPage = 1;
 let chosenCategory = categoryParam?.toLowerCase();
 
@@ -48,9 +48,21 @@ searchShopProducts.addEventListener('input', () => {
 
 document.addEventListener('visibilitychange', () => { // Updates the product list and cart when returning to the tab.
     if(document.visibilityState === 'visible'){
-        loadProducts();
+        loadShopProducts();
         loadProductsInTheCart();
     }
+});
+
+attachAnEventListenerToHeaderBtns((categoryOfHeaderBtn) => {
+    numberOfTheCurrentPage = 1;
+    searchShopProducts.value = '';
+    chosenCategory = categoryOfHeaderBtn;
+    showProductsOfChosenCategory();
+});
+
+attachAnEventListenerToPageBtns((pageNumber) => {
+    numberOfTheCurrentPage = pageNumber;
+    filterAndRenderByName();
 });
 
 // Filters products by name, corrects the current page number if it no longer exists, shows products on the current page, and renders the page buttons.
@@ -64,18 +76,6 @@ function filterAndRenderByName(){
     renderShopProducts(currentListOfProductsOnTheSpecificPage);
     renderThePageBtns(filteredByName);
 }
-
-attachAnEventListenerToHeaderBtns((categoryOfHeaderBtn) => {
-    numberOfTheCurrentPage = 1;
-    searchShopProducts.value = '';
-    chosenCategory = categoryOfHeaderBtn;
-    showProductsOfChosenCategory();
-});
-
-attachAnEventListenerToPageBtns((pageNumber) => {
-    numberOfTheCurrentPage = pageNumber;
-    filterAndRenderByName();
-});
 
 function showCurrentListOfProducts(currentListOfProducts){
     currentShopProductsByCategory = sortFromNewToOld(currentListOfProducts); // The sorted list is stored here so that search filters it and keeps the newest-first order.
@@ -118,7 +118,7 @@ shopProductsContainer.addEventListener('click', (event) => { // A single event h
     addProductToTheCart(addBtn);
 });
 
-async function loadProducts(){
+async function loadShopProducts(){
     try {
         const getResponse = await fetch(`${serverAddress}/api/products`);
         if(!getResponse.ok){ // An unreachable server is handled by `catch`, so a server error response is stopped here before it is read as a list.
@@ -161,4 +161,4 @@ function renderShopProducts(listOfProducts){
     shopProductsContainer.innerHTML = productsHTML;
 }
 
-loadProducts();
+loadShopProducts();
