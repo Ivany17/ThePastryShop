@@ -19,7 +19,9 @@ import { // Thanks to imports, the file can access the functions and variables f
     attachAnEventListenerToPageBtns,
     filterByName,
     filterByCategory,
-    returnTheNumberOfTheExistingPage
+    returnTheNumberOfTheExistingPage,
+    returnTextForTokenHeader,
+    tokenLabelPhrase
 } from './shared.js';
 
 const adminProductsContainer = document.getElementById('products-container');
@@ -37,6 +39,10 @@ const editProductCategories = document.getElementById('edit-product-categories')
 const editPhotoOfTheProduct = document.getElementById('edit-photo-of-the-product');
 const saveChangesBtn = document.getElementById('save-changes-btn');
 const cancelBtn = document.getElementById('cancel-btn');
+const theWholeAdminContainer = document.getElementById('admin-container');
+const loginContainer = document.getElementById('login-container');
+const inputAdminPassword = document.getElementById('admin-password');
+const loginBtn = document.getElementById('login-btn');
 const filledFieldsAndPositivePricePhrase = 'All fields must be filled in. The price must be greater than 0.';
 let currentEditId;
 let listOfAdminProducts;
@@ -151,6 +157,7 @@ async function deleteProduct(deleteBtn){
     try {
         const deleteResponse = await fetch(`${serverAddress}/api/products/${deleteBtn.dataset.id}`, {
             method: 'DELETE',
+            headers: { 'Authorization': returnTextForTokenHeader() },
         });
         loadAdminProducts();
         if(deleteResponse.ok){
@@ -183,6 +190,36 @@ function closeEditWindow(){
     modalOverlay.style.display = 'none'; // Hide the modal window.
 }
 
+function showTheAdminPage(){
+    loginContainer.hidden = true;
+    theWholeAdminContainer.hidden = false;
+}
+
+loginBtn.addEventListener('click', async () => {
+    const passwordToBackend = {
+        Password: inputAdminPassword.value,
+    };
+    loginBtn.disabled = true;
+    try {
+        const postResponse = await fetch(`${serverAddress}/api/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(passwordToBackend),
+        });
+        if(!postResponse.ok){
+            showErrorMessage('The login was not successful', `Failed to enter the admin page. The server returned an error with ${postResponse.status}`);
+            return;
+        }
+        const tokenFromBackend = await postResponse.json();
+        sessionStorage.setItem(tokenLabelPhrase, tokenFromBackend);
+        showTheAdminPage();
+    } catch (error){
+        showErrorMessage('The password was not sent to the server. Check if the server is running.', error);
+    } finally {
+        loginBtn.disabled = false;
+    }
+});
+
 adminProductsContainer.addEventListener('click', (event) => { // A single event handler on a persistent container works for all buttons, even those created later, so it doesn't need to be re-attached after every re-render of the container.
     const deleteBtn = event.target.closest('.delete-btn');
     const editBtn = event.target.closest('.edit-btn');
@@ -210,7 +247,7 @@ addProductBtn.addEventListener('click', async () => {
     try {
         const postResponse = await fetch(`${serverAddress}/api/products`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'Authorization': returnTextForTokenHeader() },
             body: JSON.stringify(newProduct),
         });
         loadAdminProducts();
@@ -249,7 +286,7 @@ saveChangesBtn.addEventListener('click', async () => {
     try {
         const putResponse = await fetch(`${serverAddress}/api/products/${currentEditId}`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'Authorization': returnTextForTokenHeader() },
             body: JSON.stringify(changedProduct),
         });
         loadAdminProducts();

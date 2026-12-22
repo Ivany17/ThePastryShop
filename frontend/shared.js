@@ -26,6 +26,8 @@ const quantityOfProductsOnThePage = 12;
 
 const pageBtnsContainer = document.getElementById('page-btns-container');
 
+export const tokenLabelPhrase = 'token';
+
 export function renderHeader(page){ // With `export`, a file can make functions and variables accessible so that other files can use them. Without `export`, everything remains inside the file.
     const header = document.getElementById('header-container');
     let headerHTML = logoHTML;
@@ -141,6 +143,10 @@ export function attachAnEventListenerToPageBtns(whatToDoWithThePageNumber){
 export function sortFromNewToOld(listOfProducts){
     const sortedProducts = [...listOfProducts].sort((firstProduct, secondProduct) => secondProduct.id - firstProduct.id);
     return sortedProducts;
+}
+
+export function returnTextForTokenHeader(){
+    return `Bearer ${sessionStorage.getItem(tokenLabelPhrase)}`;
 }
 
 // Returns a colon followed by the error text from the response body if the code is `400`, and an empty string for any other code, because the body is not always sent.

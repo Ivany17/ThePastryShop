@@ -11,22 +11,28 @@
 <body>
     <header id="header-container"></header>
     <main>
-        <h1>Manage Products</h1>
-        <div id="form-container">
-            <input type="text" id="input-name-of-the-product" placeholder="Name of the product" aria-label="Name of the product">
-            <textarea id="input-description-of-the-product" placeholder="Description of the product" aria-label="Description of the product"></textarea>
-            <input type="number" id="input-price-of-the-product" placeholder="Price of the product" aria-label="Price of the product">
-            <label for="product-categories">Category</label>
-            <select id="product-categories">
-                <option value="cake">Cake</option>
-                <option value="pastry">Pastry</option>
-                <option value="cookie">Cookie</option>
-            </select>
-            <input type="url" id="input-photo-of-the-product" placeholder="Photo of the product" aria-label="Photo of the product">
-            <button id="add-product-btn">Add Product</button>
+        <div id="login-container">
+            <input type="password" id="admin-password" autocomplete="current-password" placeholder="Enter the password" aria-label="Enter the password">
+            <button id="login-btn">Login</button>
         </div>
-        <div id="products-container"></div>
-        <div id="page-btns-container"></div>
+        <div id="admin-container" hidden>
+            <h1>Manage Products</h1>
+            <div id="form-container">
+                <input type="text" id="input-name-of-the-product" placeholder="Name of the product" aria-label="Name of the product">
+                <textarea id="input-description-of-the-product" placeholder="Description of the product" aria-label="Description of the product"></textarea>
+                <input type="number" id="input-price-of-the-product" placeholder="Price of the product" aria-label="Price of the product">
+                <label for="product-categories">Category</label>
+                <select id="product-categories">
+                    <option value="cake">Cake</option>
+                    <option value="pastry">Pastry</option>
+                    <option value="cookie">Cookie</option>
+                </select>
+                <input type="url" id="input-photo-of-the-product" placeholder="Photo of the product" aria-label="Photo of the product">
+                <button id="add-product-btn">Add Product</button>
+            </div>
+            <div id="products-container"></div>
+            <div id="page-btns-container"></div>
+        </div>
     </main>
     <footer id="footer-container"></footer>
     <div class="modal-overlay">
