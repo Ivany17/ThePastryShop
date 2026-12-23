@@ -55,6 +55,10 @@ closeEditWindow();
 renderHeader('admin');
 renderFooter('admin');
 
+if(sessionStorage.getItem(tokenLabelPhrase)){
+    showTheAdminPage();
+}
+
 const searchAdminProducts = document.getElementById('search-products');
 
 searchAdminProducts.addEventListener('input', () => {
@@ -159,6 +163,10 @@ async function deleteProduct(deleteBtn){
             method: 'DELETE',
             headers: { 'Authorization': returnTextForTokenHeader() },
         });
+        if(checkTheServerResponseStatus(deleteResponse)){
+            deleteBtn.disabled = false;
+            return;
+        }
         loadAdminProducts();
         if(deleteResponse.ok){
             showToastMessage(`${nameOfTheProduct} deleted successfully`);
@@ -195,6 +203,21 @@ function showTheAdminPage(){
     theWholeAdminContainer.hidden = false;
 }
 
+function hideTheAdminPage(){
+    loginContainer.hidden = false;
+    theWholeAdminContainer.hidden = true;
+    closeEditWindow();
+}
+
+function checkTheServerResponseStatus(serverResponse){
+    if(serverResponse.status === 401){
+        hideTheAdminPage();
+        showErrorMessage('Session ended, please log in again', `The server rejected the token and returned an error with ${serverResponse.status}`);
+        return true;
+    }
+    return false;
+}
+
 loginBtn.addEventListener('click', async () => {
     const passwordToBackend = {
         Password: inputAdminPassword.value,
@@ -212,6 +235,7 @@ loginBtn.addEventListener('click', async () => {
         }
         const tokenFromBackend = await postResponse.json();
         sessionStorage.setItem(tokenLabelPhrase, tokenFromBackend);
+        inputAdminPassword.value = '';
         showTheAdminPage();
     } catch (error){
         showErrorMessage('The password was not sent to the server. Check if the server is running.', error);
@@ -250,6 +274,9 @@ addProductBtn.addEventListener('click', async () => {
             headers: { 'Content-Type': 'application/json', 'Authorization': returnTextForTokenHeader() },
             body: JSON.stringify(newProduct),
         });
+        if(checkTheServerResponseStatus(postResponse)){
+            return;
+        }
         loadAdminProducts();
         if(postResponse.ok){ // Clear form fields and display a toast message only if the response from the server is successful. Therefore, in the event of an error, the form remains filled out, and the administrator can correct the data.
             inputNameOfTheProduct.value = ''; // Clear the field after sending data to the server.
@@ -289,6 +316,9 @@ saveChangesBtn.addEventListener('click', async () => {
             headers: { 'Content-Type': 'application/json', 'Authorization': returnTextForTokenHeader() },
             body: JSON.stringify(changedProduct),
         });
+        if(checkTheServerResponseStatus(putResponse)){
+            return;
+        }
         loadAdminProducts();
         if(putResponse.ok){
             closeEditWindow();
