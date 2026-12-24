@@ -55,11 +55,12 @@ closeEditWindow();
 renderHeader('admin');
 renderFooter('admin');
 
+const navigationContainer = document.getElementById('navigation-container');
+const searchAdminProducts = document.getElementById('search-products');
+
 if(sessionStorage.getItem(tokenLabelPhrase)){
     showTheAdminPage();
 }
-
-const searchAdminProducts = document.getElementById('search-products');
 
 searchAdminProducts.addEventListener('input', () => {
     numberOfTheCurrentPage = 1;
@@ -199,11 +200,13 @@ function closeEditWindow(){
 }
 
 function showTheAdminPage(){
+    navigationContainer.hidden = false;
     loginContainer.hidden = true;
     theWholeAdminContainer.hidden = false;
 }
 
 function hideTheAdminPage(){
+    navigationContainer.hidden = true;
     loginContainer.hidden = false;
     theWholeAdminContainer.hidden = true;
     closeEditWindow();
@@ -218,7 +221,8 @@ function checkTheServerResponseStatus(serverResponse){
     return false;
 }
 
-loginBtn.addEventListener('click', async () => {
+loginContainer.addEventListener('submit', async (event) => {
+    event.preventDefault();
     const passwordToBackend = {
         Password: inputAdminPassword.value,
     };

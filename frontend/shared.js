@@ -41,8 +41,10 @@ export function renderHeader(page){ // With `export`, a file can make functions 
             headerHTML += '<button id="cart-btn" aria-label="Open and close the cart">🛒</button>';
             break;
         case 'admin':
+            headerHTML += '<div id="navigation-container" hidden>';
             headerHTML += searchProductsFieldHTML;
             headerHTML += navHTML;
+            headerHTML += '</div>';
             headerHTML += '<a href="shop.html">To Shop</a>';
             break;
         default:
