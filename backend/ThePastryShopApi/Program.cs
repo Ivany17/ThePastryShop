@@ -9,8 +9,12 @@ using System.Text.RegularExpressions;
 var builder = WebApplication.CreateBuilder(args);
 
 string tokenKey = builder.Configuration["TokenKey"] ?? throw new InvalidOperationException("There is no token key"); // Stores the key required for creating and verifying the token; if it is missing, the server stops.
-var bytesKey = Encoding.UTF8.GetBytes(tokenKey);
-var symmetricKey = new SymmetricSecurityKey(bytesKey);
+string adminPassword = builder.Configuration["AdminPassword"] ?? throw new InvalidOperationException("There is no password"); // Stores the administrator password; if it is missing, the server stops.
+var bytesKey = Encoding.UTF8.GetBytes(tokenKey); // The signing algorithm works with bytes, not text, so the key is converted first.
+var symmetricKey = new SymmetricSecurityKey(bytesKey); // The same key is used both to sign the token and to verify it.
+
+const string adminPolicy = "OnlyForAdmin";
+const string adminRole = "Admin";
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -22,16 +26,16 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                     options.TokenValidationParameters = new TokenValidationParameters
                     {
                         IssuerSigningKey = symmetricKey,
-                        ValidateIssuer = false,
-                        ValidateAudience = false,
+                        ValidateIssuer = false, // Only this server creates and checks the token, so the issuer is not checked.
+                        ValidateAudience = false, // The token is meant only for this server, so the audience is not checked.
                     };
                 });
 
 builder.Services.AddAuthorization(options =>
 {
-    options.AddPolicy("OnlyForAdmin", policy =>
+    options.AddPolicy(adminPolicy, policy => // Only requests with a token that contains the `adminRole` role pass this policy.
     {
-        policy.RequireRole("Admin");
+        policy.RequireRole(adminRole);
     });
 });
 
@@ -63,8 +67,6 @@ app.UseAuthorization();
 
 List<ProductCardInTheCart> cart = new();
 
-string adminPassword = builder.Configuration["AdminPassword"] ?? throw new InvalidOperationException("There is no password"); // Stores the administrator password; if it is missing, the server stops.
-
 // Check the password; if the password is incorrect, respond with a 401 error; otherwise, create a token and return it with a 200 status code.
 app.MapPost("/api/login", (PasswordFromFrontend passwordFromFrontend) =>
 {
@@ -73,8 +75,8 @@ app.MapPost("/api/login", (PasswordFromFrontend passwordFromFrontend) =>
         return Results.Unauthorized();
     }
     var keyCredentials = new SigningCredentials(symmetricKey, SecurityAlgorithms.HmacSha256);
-    var roleClaim = new Claim(ClaimTypes.Role, "Admin");
-    var tokenDeadline = DateTime.UtcNow.AddHours(5);
+    var roleClaim = new Claim(ClaimTypes.Role, adminRole);
+    var tokenDeadline = DateTime.UtcNow.AddHours(5); // Token expiry is read as UTC; the limit keeps a stolen token from working forever.
     var claimContainer = new ClaimsIdentity([roleClaim]);
     var tokenDescriptor = new SecurityTokenDescriptor
     {
@@ -120,7 +122,7 @@ app.MapPost("/api/products", async (AppDbContext dbContext, ProductFromBody prod
     dbContext.Products.Add(newProduct);
     await dbContext.SaveChangesAsync(); // `SaveChangesAsync` saves the product prepared by `Add` to the database.
     return Results.Ok(newProduct);
-}).RequireAuthorization("OnlyForAdmin");
+}).RequireAuthorization(adminPolicy);
 
 // Delete a product from the database by its `id` and return the deleted product; if no such product exists, respond with a 404 error.
 app.MapDelete("/api/products/{id}", async (AppDbContext dbContext, int id) =>
@@ -133,7 +135,7 @@ app.MapDelete("/api/products/{id}", async (AppDbContext dbContext, int id) =>
         return Results.Ok(productToDelete);
     }
     return Results.NotFound();
-}).RequireAuthorization("OnlyForAdmin");
+}).RequireAuthorization(adminPolicy);
 
 // Clean and validate the data from the frontend; if it is valid, edit the product in the database and return it; otherwise, respond with a 400 error; if no such product exists, respond with a 404 error.
 app.MapPut("/api/products/{id}", async (AppDbContext dbContext, int id, ProductFromBody productFromBody) =>
@@ -155,7 +157,7 @@ app.MapPut("/api/products/{id}", async (AppDbContext dbContext, int id, ProductF
         return Results.Ok(productToEdit);
     }
     return Results.NotFound();
-}).RequireAuthorization("OnlyForAdmin");
+}).RequireAuthorization(adminPolicy);
 
 // Update the data in the cards based on the database; remove cards for products that are no longer in the database; return the cart.
 app.MapGet("/api/cart", (AppDbContext dbContext) =>
@@ -310,7 +312,7 @@ public class UpdateSelectedRequest
     public bool IsSelected { get; set; }
 }
 
-// Description of the data sent by the frontend upon login.
+// Password sent by the frontend upon login.
 public class PasswordFromFrontend
 {
     public string Password { get; set; } = "";

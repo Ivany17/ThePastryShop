@@ -1,7 +1,7 @@
 // shared.js
 export const serverAddress = 'http://localhost:5160';
-
 export const somethingWentWrongPhrase = 'Something went wrong. Please try again.';
+export const tokenLabelPhrase = 'token';
 
 const logoHTML = '<a href="index.html">Charodiya</a>';
 
@@ -25,8 +25,6 @@ const searchProductsFieldHTML = '<input type="search" id="search-products" aria-
 const quantityOfProductsOnThePage = 12;
 
 const pageBtnsContainer = document.getElementById('page-btns-container');
-
-export const tokenLabelPhrase = 'token';
 
 export function renderHeader(page){ // With `export`, a file can make functions and variables accessible so that other files can use them. Without `export`, everything remains inside the file.
     const header = document.getElementById('header-container');
@@ -147,6 +145,7 @@ export function sortFromNewToOld(listOfProducts){
     return sortedProducts;
 }
 
+// Returns the saved token with the `Bearer` prefix, which the server expects in the `Authorization` header.
 export function returnTextForTokenHeader(){
     return `Bearer ${sessionStorage.getItem(tokenLabelPhrase)}`;
 }

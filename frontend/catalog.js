@@ -1,0 +1,87 @@
+// catalog.js
+import {
+    serverAddress,
+    sortFromNewToOld,
+    filterByName,
+    returnTheNumberOfTheExistingPage,
+    returnTheProductsOfThePage,
+    renderThePageBtns,
+    attachAnEventListenerToHeaderBtns,
+    attachAnEventListenerToPageBtns,
+    filterByCategory
+} from './shared.js';
+
+const productsContainer = document.getElementById('products-container');
+export let listOfProducts;
+let currentProductsByCategory; // Stores the current list of products of the chosen category, or all products if no category is chosen.
+let numberOfTheCurrentPage = 1;
+let chosenCategory;
+let searchProducts;
+let renderProducts;
+let errorLoadingProductsPhrase;
+
+export function launchTheCatalog(renderProductsFunction, errorPhrase, category){
+    searchProducts = document.getElementById('search-products');
+    renderProducts = renderProductsFunction;
+    errorLoadingProductsPhrase = errorPhrase;
+    chosenCategory = category;
+    searchProducts.addEventListener('input', () => {
+        numberOfTheCurrentPage = 1;
+        filterAndRenderByName();
+    });
+    attachAnEventListenerToHeaderBtns((categoryOfHeaderBtn) => {
+        numberOfTheCurrentPage = 1;
+        searchProducts.value = '';
+        chosenCategory = categoryOfHeaderBtn;
+        showProductsOfChosenCategory();
+    });
+    attachAnEventListenerToPageBtns((pageNumber) => {
+        numberOfTheCurrentPage = pageNumber;
+        filterAndRenderByName();
+    });
+    loadProducts();
+}
+
+function showCurrentListOfProducts(currentListOfProducts){
+    currentProductsByCategory = sortFromNewToOld(currentListOfProducts); // The sorted list is stored here so that search filters it and keeps the newest-first order.
+    filterAndRenderByName();
+}
+
+// Shows the products of the chosen category, or all products if no category is chosen.
+function showProductsOfChosenCategory(){
+    if(!listOfProducts){
+        return;
+    }
+    const productsToShow = chosenCategory ? filterByCategory(listOfProducts, chosenCategory) : listOfProducts;
+    showCurrentListOfProducts(productsToShow);
+}
+
+// Filters products by name, corrects the current page number if it no longer exists, shows products on the current page, and renders the page buttons.
+function filterAndRenderByName(){
+    if(!currentProductsByCategory){ // If the list of products fails to load for any reason, the `return` prevents `.filter` from being called on `undefined`.
+        return;
+    }
+    const filteredByName = filterByName(currentProductsByCategory, searchProducts.value);
+    numberOfTheCurrentPage = returnTheNumberOfTheExistingPage(filteredByName, numberOfTheCurrentPage);
+    const currentListOfProductsOnTheSpecificPage = returnTheProductsOfThePage(filteredByName, numberOfTheCurrentPage);
+    renderProducts(currentListOfProductsOnTheSpecificPage);
+    renderThePageBtns(filteredByName);
+}
+
+export async function loadProducts(){
+    try {
+        const getResponse = await fetch(`${serverAddress}/api/products`);
+        if(!getResponse.ok){ // An unreachable server is handled by `catch`, so a server error response is stopped here before it is read as a list.
+            productsContainer.innerHTML = errorLoadingProductsPhrase;
+            console.error(`Failed to load the products. The server returned an error with ${getResponse.status}`);
+            renderThePageBtns([]);
+            return;
+        }
+        listOfProducts = await getResponse.json();
+        showProductsOfChosenCategory();
+    } catch (error){
+        productsContainer.innerHTML = errorLoadingProductsPhrase;
+        console.error(error); // Output the actual cause of the error to the console for the developer.
+        renderThePageBtns([]);
+    }
+}

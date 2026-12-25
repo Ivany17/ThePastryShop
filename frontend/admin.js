@@ -23,6 +23,11 @@ import { // Thanks to imports, the file can access the functions and variables f
     returnTextForTokenHeader,
     tokenLabelPhrase
 } from './shared.js';
+import {
+    listOfProducts,
+    launchTheCatalog,
+    loadProducts
+} from './catalog.js';
 
 const adminProductsContainer = document.getElementById('products-container');
 const inputNameOfTheProduct = document.getElementById('input-name-of-the-product');
@@ -41,9 +46,11 @@ const saveChangesBtn = document.getElementById('save-changes-btn');
 const cancelBtn = document.getElementById('cancel-btn');
 const theWholeAdminContainer = document.getElementById('admin-container');
 const loginContainer = document.getElementById('login-container');
-const inputAdminPassword = document.getElementById('admin-password');
+const inputAdminPassword = document.getElementById('input-admin-password');
 const loginBtn = document.getElementById('login-btn');
+const logoutBtn = document.getElementById('logout-btn');
 const filledFieldsAndPositivePricePhrase = 'All fields must be filled in. The price must be greater than 0.';
+const failedToLoadProductsPhrase = 'Failed to load products. Please check the server.';
 let currentEditId;
 let listOfAdminProducts;
 let currentAdminProductsByCategory; // Stores the current list of products of the chosen category, or all products if no category is chosen.
@@ -58,7 +65,7 @@ renderFooter('admin');
 const navigationContainer = document.getElementById('navigation-container');
 const searchAdminProducts = document.getElementById('search-products');
 
-if(sessionStorage.getItem(tokenLabelPhrase)){
+if(sessionStorage.getItem(tokenLabelPhrase)){ // A saved token keeps the administrator logged in after the page is reloaded.
     showTheAdminPage();
 }
 
@@ -105,34 +112,16 @@ function showProductsOfChosenCategory(){
     showCurrentListOfProducts(productsToShow);
 }
 
-async function loadAdminProducts(){
-    try {
-        const getResponse = await fetch(`${serverAddress}/api/products`);
-        if(!getResponse.ok){ // An unreachable server is handled by `catch`, so a server error response is stopped here before it is read as a list.
-            adminProductsContainer.innerHTML = 'Failed to load products. The server returned an error.';
-            console.error(`Failed to load the products. The server returned an error with ${getResponse.status}`);
-            renderThePageBtns([]);
-            return;
-        }
-        listOfAdminProducts = await getResponse.json();
-        showProductsOfChosenCategory();
-    } catch (error){
-        adminProductsContainer.innerHTML = 'Failed to load products. Check if the server is running.';
-        console.error(error); // Output the actual cause of the error to the console for the developer.
-        renderThePageBtns([]);
-    }
-}
-
-function renderAdminProducts(listOfProducts){
-    if(listOfAdminProducts.length === 0){ // If there are no products from the server at all, this check runs first; otherwise, the message `No products found.` would be shown instead.
+function renderAdminProducts(listOfCurrentProducts){
+    if(listOfProducts.length === 0){ // If there are no products from the server at all, this check runs first; otherwise, the message `No products found.` would be shown instead.
         adminProductsContainer.innerHTML = 'There are no products yet.';
         return;
     }
-    if(listOfProducts.length === 0){ // There are products in the list, but none of them match the current search or category, so the administrator sees a "not found" message.
+    if(listOfCurrentProducts.length === 0){ // There are products in the list, but none of them match the current search or category, so the administrator sees a "not found" message.
         adminProductsContainer.innerHTML = 'No products found.';
         return;
     }
-    const productsHTML = listOfProducts.map((product) => { // Capitalize the first letter in every word in the name and the category for display only (the product data doesn't change).
+    const productsHTML = listOfCurrentProducts.map((product) => { // Capitalize the first letter in every word in the name and the category for display only (the product data doesn't change).
         const nameOfProductForHTML = escapeHTML(capitalizeEachWord(product.name));
         // The Delete and Edit buttons have an `aria-label` so that a screen reader can announce which product the button belongs to.
         return `
@@ -150,7 +139,7 @@ function renderAdminProducts(listOfProducts){
 }
 
 async function deleteProduct(deleteBtn){
-    const productToDelete = findProductById(listOfAdminProducts, deleteBtn);
+    const productToDelete = findProductById(listOfProducts, deleteBtn);
     if(productToDelete === undefined){ // If `productToDelete` is not found in the list, the function returns before reaching `confirm` and the request, to avoid working with `undefined`.
         return;
     }
@@ -165,10 +154,9 @@ async function deleteProduct(deleteBtn){
             headers: { 'Authorization': returnTextForTokenHeader() },
         });
         if(checkTheServerResponseStatus(deleteResponse)){
-            deleteBtn.disabled = false;
             return;
         }
-        loadAdminProducts();
+        loadProducts();
         if(deleteResponse.ok){
             showToastMessage(`${nameOfTheProduct} deleted successfully`);
         } else {
@@ -176,12 +164,13 @@ async function deleteProduct(deleteBtn){
         }
     } catch (error){
         showErrorMessage(`${nameOfTheProduct} was not deleted. Check if the server is running.`, error);
+    } finally {
         deleteBtn.disabled = false;
     }
 }
 
 function openEditWindow(editBtn){
-    const productToEdit = findProductById(listOfAdminProducts, editBtn);
+    const productToEdit = findProductById(listOfProducts, editBtn);
     if(productToEdit === undefined){
         return;
     }
@@ -205,13 +194,16 @@ function showTheAdminPage(){
     theWholeAdminContainer.hidden = false;
 }
 
+// Shows the login screen instead of the admin page, closes the edit window and deletes the token.
 function hideTheAdminPage(){
     navigationContainer.hidden = true;
     loginContainer.hidden = false;
     theWholeAdminContainer.hidden = true;
     closeEditWindow();
+    sessionStorage.removeItem(tokenLabelPhrase);
 }
 
+// Returns `true` if the server rejected the token with a `401` error and closes the admin page; otherwise, returns `false`.
 function checkTheServerResponseStatus(serverResponse){
     if(serverResponse.status === 401){
         hideTheAdminPage();
@@ -238,14 +230,18 @@ loginContainer.addEventListener('submit', async (event) => {
             return;
         }
         const tokenFromBackend = await postResponse.json();
-        sessionStorage.setItem(tokenLabelPhrase, tokenFromBackend);
-        inputAdminPassword.value = '';
+        sessionStorage.setItem(tokenLabelPhrase, tokenFromBackend); // Unlike `localStorage`, `sessionStorage` deletes the token when the tab is closed.
+        inputAdminPassword.value = ''; // The password is cleared only after a successful login, so after an error it can be corrected.
         showTheAdminPage();
     } catch (error){
-        showErrorMessage('The password was not sent to the server. Check if the server is running.', error);
+        showErrorMessage('The login was not successful. Check if the server is running.', error);
     } finally {
         loginBtn.disabled = false;
     }
+});
+
+logoutBtn.addEventListener('click', () => {
+    hideTheAdminPage();
 });
 
 adminProductsContainer.addEventListener('click', (event) => { // A single event handler on a persistent container works for all buttons, even those created later, so it doesn't need to be re-attached after every re-render of the container.
@@ -281,7 +277,7 @@ addProductBtn.addEventListener('click', async () => {
         if(checkTheServerResponseStatus(postResponse)){
             return;
         }
-        loadAdminProducts();
+        loadProducts();
         if(postResponse.ok){ // Clear form fields and display a toast message only if the response from the server is successful. Therefore, in the event of an error, the form remains filled out, and the administrator can correct the data.
             inputNameOfTheProduct.value = ''; // Clear the field after sending data to the server.
             inputDescriptionOfTheProduct.value = '';
@@ -323,7 +319,7 @@ saveChangesBtn.addEventListener('click', async () => {
         if(checkTheServerResponseStatus(putResponse)){
             return;
         }
-        loadAdminProducts();
+        loadProducts();
         if(putResponse.ok){
             closeEditWindow();
             showToastMessage(`${nameOfTheProduct} changed successfully`);
@@ -348,4 +344,4 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
-loadAdminProducts();
+launchTheCatalog(renderAdminProducts, failedToLoadProductsPhrase, null);
