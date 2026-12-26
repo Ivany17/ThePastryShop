@@ -11,8 +11,8 @@ import { // Thanks to imports, the file can access the functions and variables f
 } from './shared.js';
 
 const cartContainer = document.getElementById('cart-container');
-const containerForTotalPrice = document.getElementById('container-for-total-price');
-const containerForCards = document.getElementById('container-for-cards');
+const totalPriceContainer = document.getElementById('total-price-container');
+const cardsContainer = document.getElementById('cards-container');
 const buyBtn = document.getElementById('buy-btn');
 const errorLoadingCartPhrase = `We couldn't load the cart. Please try again later.`;
 let cartData; // Declare the variable outside so that all functions can use it.
@@ -87,7 +87,7 @@ async function removeProductFromTheCart(removeBtn){
     }
 }
 
-containerForCards.addEventListener('click', (event) => { // A single event handler on a persistent container works for all buttons, even those created later, so it doesn't need to be re-attached after every re-render of the container.
+cardsContainer.addEventListener('click', (event) => { // A single event handler on a persistent container works for all buttons, even those created later, so it doesn't need to be re-attached after every re-render of the container.
     const removeBtn = event.target.closest('.remove-btn');
     const quantityBtn = event.target.closest('.minus-btn, .plus-btn');
     if(removeBtn){
@@ -97,7 +97,7 @@ containerForCards.addEventListener('click', (event) => { // A single event handl
     }
 });
 
-containerForCards.addEventListener('change', async (event) => { // The event `change` triggers when a checkbox is checked or unchecked.
+cardsContainer.addEventListener('change', async (event) => { // The event `change` triggers when a checkbox is checked or unchecked.
     const checkedCheckboxInTheCart = event.target.closest('.checked-product-in-the-cart');
     if(checkedCheckboxInTheCart === null){
         return;
@@ -162,14 +162,14 @@ export async function loadProductsInTheCart(){
 function renderCartAfterLoadingError(){
     buyBtn.disabled = true;
     buyBtn.textContent = 'Buy';
-    containerForCards.innerHTML = errorLoadingCartPhrase;
-    containerForTotalPrice.textContent = '';
+    cardsContainer.innerHTML = errorLoadingCartPhrase;
+    totalPriceContainer.textContent = '';
 }
 
 function renderProductsInTheCart(listOfCards, sumOfProductPrices){
-    containerForTotalPrice.textContent = `Total price in the cart: ${returnPriceWithTwoDecimalPlaces(sumOfProductPrices)} ₴`;
+    totalPriceContainer.textContent = `Total price in the cart: ${returnPriceWithTwoDecimalPlaces(sumOfProductPrices)} ₴`;
     if(listOfCards.length === 0){
-        containerForCards.innerHTML = 'The cart is empty.';
+        cardsContainer.innerHTML = 'The cart is empty.';
         return;
     }
     const sortedCopyOfCards = [...listOfCards].sort((firstCard, secondCard) => new Date(secondCard.addedAt) - new Date(firstCard.addedAt)); // Sort a copy, not the original list, so that re-rendering the cart does not change the order of `cartData`; convert the text into a date to sort from newest to oldest.
@@ -196,7 +196,7 @@ function renderProductsInTheCart(listOfCards, sumOfProductPrices){
             </div>
         `;
     }).join('');
-    containerForCards.innerHTML = productsHTML;
+    cardsContainer.innerHTML = productsHTML;
 }
 
 function sumThePricesInTheCart(cardsInTheCart){

@@ -19,19 +19,19 @@
         <div id="admin-container" hidden>
             <button id="logout-btn">Logout</button>
             <h1>Manage Products</h1>
-            <div id="form-container">
+            <form id="form-container">
                 <input type="text" id="input-name-of-the-product" placeholder="Name of the product" aria-label="Name of the product">
                 <textarea id="input-description-of-the-product" placeholder="Description of the product" aria-label="Description of the product"></textarea>
-                <input type="number" id="input-price-of-the-product" placeholder="Price of the product" aria-label="Price of the product">
-                <label for="product-categories">Category</label>
-                <select id="product-categories">
+                <input type="number" step="0.01" id="input-price-of-the-product" placeholder="Price of the product" aria-label="Price of the product">
+                <label for="input-category-of-the-product">Category</label>
+                <select id="input-category-of-the-product">
                     <option value="cake">Cake</option>
                     <option value="pastry">Pastry</option>
                     <option value="cookie">Cookie</option>
                 </select>
                 <input type="url" id="input-photo-of-the-product" placeholder="Photo of the product" aria-label="Photo of the product">
                 <button id="add-product-btn">Add Product</button>
-            </div>
+            </form>
             <div id="products-container"></div>
             <div id="page-btns-container"></div>
         </div>
@@ -39,18 +39,20 @@
     <footer id="footer-container"></footer>
     <div class="modal-overlay">
         <div class="modal-content" role="dialog" aria-modal="true" aria-label="Change the product">
-            <input type="text" id="edit-name-of-the-product" placeholder="Change the name of the product" aria-label="Change the name of the product">
-            <textarea id="edit-description-of-the-product" placeholder="Change the description of the product" aria-label="Change the description of the product"></textarea>
-            <input type="number" id="edit-price-of-the-product" placeholder="Change the price of the product" aria-label="Change the price of the product">
-            <label for="edit-product-categories">Change category</label>
-            <select id="edit-product-categories">
-                <option value="cake">Cake</option>
-                <option value="pastry">Pastry</option>
-                <option value="cookie">Cookie</option>
-            </select>
-            <input type="url" id="edit-photo-of-the-product" placeholder="Change the photo of the product" aria-label="Change the photo of the product">
-            <button id="save-changes-btn">Save Changes</button>
-            <button id="cancel-btn">Cancel</button>
+            <form id="edit-form-container">
+                <input type="text" id="edit-name-of-the-product" placeholder="Change the name of the product" aria-label="Change the name of the product">
+                <textarea id="edit-description-of-the-product" placeholder="Change the description of the product" aria-label="Change the description of the product"></textarea>
+                <input type="number" step="0.01" id="edit-price-of-the-product" placeholder="Change the price of the product" aria-label="Change the price of the product">
+                <label for="edit-category-of-the-product">Change category</label>
+                <select id="edit-category-of-the-product">
+                    <option value="cake">Cake</option>
+                    <option value="pastry">Pastry</option>
+                    <option value="cookie">Cookie</option>
+                </select>
+                <input type="url" id="edit-photo-of-the-product" placeholder="Change the photo of the product" aria-label="Change the photo of the product">
+                <button id="save-changes-btn">Save Changes</button>
+                <button id="cancel-btn" type="button">Cancel</button>
+            </form>
         </div>
     </div>
 

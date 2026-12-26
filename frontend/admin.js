@@ -11,15 +11,7 @@ import { // Thanks to imports, the file can access the functions and variables f
     returnPriceWithTwoDecimalPlaces,
     showErrorMessage,
     escapeHTML,
-    attachAnEventListenerToHeaderBtns,
-    sortFromNewToOld,
     createStringForTheToast,
-    returnTheProductsOfThePage,
-    renderThePageBtns,
-    attachAnEventListenerToPageBtns,
-    filterByName,
-    filterByCategory,
-    returnTheNumberOfTheExistingPage,
     returnTextForTokenHeader,
     tokenLabelPhrase
 } from './shared.js';
@@ -33,14 +25,14 @@ const adminProductsContainer = document.getElementById('products-container');
 const inputNameOfTheProduct = document.getElementById('input-name-of-the-product');
 const inputDescriptionOfTheProduct = document.getElementById('input-description-of-the-product');
 const inputPriceOfTheProduct = document.getElementById('input-price-of-the-product');
-const productCategories = document.getElementById('product-categories');
+const inputCategoryOfTheProduct = document.getElementById('input-category-of-the-product');
 const inputPhotoOfTheProduct = document.getElementById('input-photo-of-the-product');
 const addProductBtn = document.getElementById('add-product-btn');
 const modalOverlay = document.querySelector('.modal-overlay');
 const editNameOfTheProduct = document.getElementById('edit-name-of-the-product');
 const editDescriptionOfTheProduct = document.getElementById('edit-description-of-the-product');
 const editPriceOfTheProduct = document.getElementById('edit-price-of-the-product');
-const editProductCategories = document.getElementById('edit-product-categories');
+const editCategoryOfTheProduct = document.getElementById('edit-category-of-the-product');
 const editPhotoOfTheProduct = document.getElementById('edit-photo-of-the-product');
 const saveChangesBtn = document.getElementById('save-changes-btn');
 const cancelBtn = document.getElementById('cancel-btn');
@@ -49,13 +41,11 @@ const loginContainer = document.getElementById('login-container');
 const inputAdminPassword = document.getElementById('input-admin-password');
 const loginBtn = document.getElementById('login-btn');
 const logoutBtn = document.getElementById('logout-btn');
+const formContainer = document.getElementById('form-container');
+const editFormContainer = document.getElementById('edit-form-container');
 const filledFieldsAndPositivePricePhrase = 'All fields must be filled in. The price must be greater than 0.';
 const failedToLoadProductsPhrase = 'Failed to load products. Please check the server.';
 let currentEditId;
-let listOfAdminProducts;
-let currentAdminProductsByCategory; // Stores the current list of products of the chosen category, or all products if no category is chosen.
-let chosenCategory = null; // Stores the selected category, so that it stays after adding, editing, or deleting a product. `null` or an empty string means that no category is selected.
-let numberOfTheCurrentPage = 1;
 
 closeEditWindow();
 
@@ -63,53 +53,19 @@ renderHeader('admin');
 renderFooter('admin');
 
 const navigationContainer = document.getElementById('navigation-container');
-const searchAdminProducts = document.getElementById('search-products');
 
 if(sessionStorage.getItem(tokenLabelPhrase)){ // A saved token keeps the administrator logged in after the page is reloaded.
     showTheAdminPage();
 }
 
-searchAdminProducts.addEventListener('input', () => {
-    numberOfTheCurrentPage = 1;
-    filterAndRenderByName();
-});
-
-attachAnEventListenerToHeaderBtns((categoryOfHeaderBtn) => {
-    numberOfTheCurrentPage = 1;
-    searchAdminProducts.value = '';
-    chosenCategory = categoryOfHeaderBtn;
-    showProductsOfChosenCategory();
-});
-
-attachAnEventListenerToPageBtns((pageNumber) => {
-    numberOfTheCurrentPage = pageNumber;
-    filterAndRenderByName();
-});
-
-// Filters products by name, corrects the current page number if it no longer exists, shows products on the current page, and renders the page buttons.
-function filterAndRenderByName(){
-    if(!currentAdminProductsByCategory){ // If the list of products fails to load for any reason, the `return` prevents `.filter` from being called on `undefined`.
-        return;
-    }
-    const filteredByName = filterByName(currentAdminProductsByCategory, searchAdminProducts.value);
-    numberOfTheCurrentPage = returnTheNumberOfTheExistingPage(filteredByName, numberOfTheCurrentPage);
-    const currentListOfProductsOnTheSpecificPage = returnTheProductsOfThePage(filteredByName, numberOfTheCurrentPage);
-    renderAdminProducts(currentListOfProductsOnTheSpecificPage);
-    renderThePageBtns(filteredByName);
-}
-
-function showCurrentListOfProducts(currentListOfProducts){
-    currentAdminProductsByCategory = sortFromNewToOld(currentListOfProducts); // The sorted list is stored here so that search filters it and keeps the newest-first order.
-    filterAndRenderByName();
-}
-
-// Shows the products of the chosen category, or all products if no category is chosen.
-function showProductsOfChosenCategory(){
-    if(!listOfAdminProducts){
-        return;
-    }
-    const productsToShow = chosenCategory ? filterByCategory(listOfAdminProducts, chosenCategory) : listOfAdminProducts;
-    showCurrentListOfProducts(productsToShow);
+function createProductFromFields(nameField, categoryField, descriptionField, priceField, photoField){
+    return {
+        Name: removeExtraSpaces(nameField.value),
+        Category: categoryField.value,
+        Description: removeExtraSpaces(descriptionField.value),
+        Price: parseFloat(priceField.value),
+        PhotoLinks: [photoField.value],
+    };
 }
 
 function renderAdminProducts(listOfCurrentProducts){
@@ -177,7 +133,7 @@ function openEditWindow(editBtn){
     editNameOfTheProduct.value = productToEdit.name;
     editDescriptionOfTheProduct.value = productToEdit.description;
     editPriceOfTheProduct.value = productToEdit.price;
-    editProductCategories.value = productToEdit.category.toLowerCase(); // Convert the category to lowercase, because the value in the database might start with an uppercase letter, while the values in the drop-down list are in lowercase.
+    editCategoryOfTheProduct.value = productToEdit.category.toLowerCase(); // Convert the category to lowercase, because the value in the database might start with an uppercase letter, while the values in the drop-down list are in lowercase.
     editPhotoOfTheProduct.value = productToEdit.photoLinks;
     modalOverlay.style.display = 'flex';
     editNameOfTheProduct.focus();
@@ -254,14 +210,9 @@ adminProductsContainer.addEventListener('click', (event) => { // A single event 
     }
 });
 
-addProductBtn.addEventListener('click', async () => {
-    const newProduct = {
-        Name: removeExtraSpaces(inputNameOfTheProduct.value), // The function `removeExtraSpaces` from `shared.js` prevents data containing extra spaces from reaching the server.
-        Category: productCategories.value,
-        Description: removeExtraSpaces(inputDescriptionOfTheProduct.value),
-        Price: parseFloat(inputPriceOfTheProduct.value),
-        PhotoLinks: [inputPhotoOfTheProduct.value],
-    };
+formContainer.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const newProduct = createProductFromFields(inputNameOfTheProduct, inputCategoryOfTheProduct, inputDescriptionOfTheProduct, inputPriceOfTheProduct, inputPhotoOfTheProduct);
     if(hasTheFormInvalidFields(newProduct)){
         showToastMessage(filledFieldsAndPositivePricePhrase);
         return;
@@ -283,7 +234,7 @@ addProductBtn.addEventListener('click', async () => {
             inputDescriptionOfTheProduct.value = '';
             inputPriceOfTheProduct.value = '';
             inputPhotoOfTheProduct.value = ''; // Clear the plain text, not the array that is created within the object.
-            productCategories.selectedIndex = 0; // Reset the drop-down list, where the first option has the index `0`, so that the category is set back to the default for the next product.
+            inputCategoryOfTheProduct.selectedIndex = 0; // Reset the drop-down list, where the first option has the index `0`, so that the category is set back to the default for the next product.
             showToastMessage(`${nameOfTheProduct} added successfully to the ${capitalizeEachWord(newProduct.Category)} category`); // At this moment, the form fields have already been cleared, and the object still holds the values.
         } else {
             const errorTextFromTheServer = await createStringForTheToast(postResponse);
@@ -296,14 +247,9 @@ addProductBtn.addEventListener('click', async () => {
     }
 });
 
-saveChangesBtn.addEventListener('click', async () => {
-    const changedProduct = {
-        Name: removeExtraSpaces(editNameOfTheProduct.value),
-        Category: editProductCategories.value,
-        Description: removeExtraSpaces(editDescriptionOfTheProduct.value),
-        Price: parseFloat(editPriceOfTheProduct.value),
-        PhotoLinks: [editPhotoOfTheProduct.value],
-    };
+editFormContainer.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const changedProduct = createProductFromFields(editNameOfTheProduct, editCategoryOfTheProduct, editDescriptionOfTheProduct, editPriceOfTheProduct, editPhotoOfTheProduct);
     if(hasTheFormInvalidFields(changedProduct)){
         showToastMessage(filledFieldsAndPositivePricePhrase);
         return;

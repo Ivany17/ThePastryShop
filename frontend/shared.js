@@ -20,7 +20,7 @@ const addressHTML = `<address>
 
 const copyrightHTML = '<p>&copy; Charodiya, 2026</p>';
 
-const searchProductsFieldHTML = '<input type="search" id="search-products" aria-label="Search products">';
+const searchProductsFieldHTML = '<input type="search" id="input-search-products" aria-label="Search products">';
 
 const quantityOfProductsOnThePage = 12;
 

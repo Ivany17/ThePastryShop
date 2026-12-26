@@ -16,22 +16,23 @@ export let listOfProducts;
 let currentProductsByCategory; // Stores the current list of products of the chosen category, or all products if no category is chosen.
 let numberOfTheCurrentPage = 1;
 let chosenCategory;
-let searchProducts;
+let inputSearchProducts;
 let renderProducts;
 let errorLoadingProductsPhrase;
 
+// Stores the settings of the page, attaches the search, category and page button handlers, and loads the products.
 export function launchTheCatalog(renderProductsFunction, errorPhrase, category){
-    searchProducts = document.getElementById('search-products');
+    inputSearchProducts = document.getElementById('input-search-products');
     renderProducts = renderProductsFunction;
     errorLoadingProductsPhrase = errorPhrase;
     chosenCategory = category;
-    searchProducts.addEventListener('input', () => {
+    inputSearchProducts.addEventListener('input', () => {
         numberOfTheCurrentPage = 1;
         filterAndRenderByName();
     });
     attachAnEventListenerToHeaderBtns((categoryOfHeaderBtn) => {
         numberOfTheCurrentPage = 1;
-        searchProducts.value = '';
+        inputSearchProducts.value = '';
         chosenCategory = categoryOfHeaderBtn;
         showProductsOfChosenCategory();
     });
@@ -61,7 +62,7 @@ function filterAndRenderByName(){
     if(!currentProductsByCategory){ // If the list of products fails to load for any reason, the `return` prevents `.filter` from being called on `undefined`.
         return;
     }
-    const filteredByName = filterByName(currentProductsByCategory, searchProducts.value);
+    const filteredByName = filterByName(currentProductsByCategory, inputSearchProducts.value);
     numberOfTheCurrentPage = returnTheNumberOfTheExistingPage(filteredByName, numberOfTheCurrentPage);
     const currentListOfProductsOnTheSpecificPage = returnTheProductsOfThePage(filteredByName, numberOfTheCurrentPage);
     renderProducts(currentListOfProductsOnTheSpecificPage);

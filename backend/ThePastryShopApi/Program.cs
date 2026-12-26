@@ -1,5 +1,6 @@
 // Program.cs
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
@@ -8,6 +9,7 @@ using System.Text.RegularExpressions;
 
 var builder = WebApplication.CreateBuilder(args);
 
+string connectionString = builder.Configuration.GetConnectionString("ThePastryShopData") ?? throw new InvalidOperationException("There is no connection string"); // Stores the address of the database; if it is missing, the server stops.
 string tokenKey = builder.Configuration["TokenKey"] ?? throw new InvalidOperationException("There is no token key"); // Stores the key required for creating and verifying the token; if it is missing, the server stops.
 string adminPassword = builder.Configuration["AdminPassword"] ?? throw new InvalidOperationException("There is no password"); // Stores the administrator password; if it is missing, the server stops.
 var bytesKey = Encoding.UTF8.GetBytes(tokenKey); // The signing algorithm works with bytes, not text, so the key is converted first.
@@ -18,7 +20,10 @@ const string adminRole = "Admin";
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddDbContext<AppDbContext>();
+builder.Services.AddDbContext<AppDbContext>(options =>
+{
+    options.UseSqlite(connectionString);
+});
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
@@ -90,12 +95,12 @@ app.MapPost("/api/login", (PasswordFromFrontend passwordFromFrontend) =>
 });
 
 // Return the list of all products from the database.
-app.MapGet("/api/products", (AppDbContext dbContext) => Results.Ok(dbContext.Products));
+app.MapGet("/api/products", async (AppDbContext dbContext) => Results.Ok(await dbContext.Products.ToListAsync()));
 
 // Return one product from the database by its `id`; if no such product exists, respond with a 404 error.
-app.MapGet("/api/products/{id}", (AppDbContext dbContext, int id) =>
+app.MapGet("/api/products/{id}", async (AppDbContext dbContext, int id) =>
 {
-    var productToReturn = dbContext.Products.FirstOrDefault(product => product.Id == id);
+    var productToReturn = await dbContext.Products.FirstOrDefaultAsync(product => product.Id == id);
     if (productToReturn != null)
     {
         return Results.Ok(productToReturn);
@@ -127,7 +132,7 @@ app.MapPost("/api/products", async (AppDbContext dbContext, ProductFromBody prod
 // Delete a product from the database by its `id` and return the deleted product; if no such product exists, respond with a 404 error.
 app.MapDelete("/api/products/{id}", async (AppDbContext dbContext, int id) =>
 {
-    var productToDelete = dbContext.Products.FirstOrDefault(product => product.Id == id);
+    var productToDelete = await dbContext.Products.FirstOrDefaultAsync(product => product.Id == id);
     if (productToDelete != null)
     {
         dbContext.Products.Remove(productToDelete);
@@ -145,7 +150,7 @@ app.MapPut("/api/products/{id}", async (AppDbContext dbContext, int id, ProductF
     {
         return Results.BadRequest(errorMsgOrNull);
     }
-    var productToEdit = dbContext.Products.FirstOrDefault(product => product.Id == id);
+    var productToEdit = await dbContext.Products.FirstOrDefaultAsync(product => product.Id == id);
     if (productToEdit != null)
     {
         productToEdit.Category = productFromBody.Category;
@@ -160,21 +165,23 @@ app.MapPut("/api/products/{id}", async (AppDbContext dbContext, int id, ProductF
 }).RequireAuthorization(adminPolicy);
 
 // Update the data in the cards based on the database; remove cards for products that are no longer in the database; return the cart.
-app.MapGet("/api/cart", (AppDbContext dbContext) =>
+app.MapGet("/api/cart", async (AppDbContext dbContext) =>
 {
+    var productIds = cart.Select(cartItem => cartItem.ProductItem?.Id).ToList();
+    var productsFromTheDatabase = await dbContext.Products.Where(product => productIds.Contains(product.Id)).ToListAsync();
     foreach (var cartItem in cart)
     {
         int? productId = cartItem.ProductItem?.Id;
-        cartItem.ProductItem = dbContext.Products.FirstOrDefault(product => product.Id == productId);
+        cartItem.ProductItem = productsFromTheDatabase.FirstOrDefault(product => product.Id == productId);
     }
     cart.RemoveAll(cartItem => cartItem.ProductItem == null);
     return Results.Ok(cart);
 });
 
 // Add a product from the database to the cart using its `id`; if the card for this product already exists, increment its quantity by one; otherwise, create a new card; if the product does not exist in the database, respond with a 404 error.
-app.MapPost("/api/cart/{id}", (AppDbContext dbContext, int id) =>
+app.MapPost("/api/cart/{id}", async (AppDbContext dbContext, int id) =>
 {
-    var productFromTheDatabase = dbContext.Products.FirstOrDefault(product => product.Id == id);
+    var productFromTheDatabase = await dbContext.Products.FirstOrDefaultAsync(product => product.Id == id);
     if (productFromTheDatabase != null)
     {
         var productCardInTheCart = cart.FirstOrDefault(cartItem => cartItem.ProductItem?.Id == id);

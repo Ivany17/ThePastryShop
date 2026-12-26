@@ -45,6 +45,7 @@ async function addProductToTheCart(addBtn){
         return;
     }
     const nameOfTheProduct = capitalizeEachWord(productToAdd.name);
+    addBtn.disabled = true;
     try {
         const postResponse = await fetch(`${serverAddress}/api/cart/${addBtn.dataset.id}`, { method: 'POST' }); // Add the product to the cart on the server.
         loadProductsInTheCart(); // Reload the cart from `cart.js` after any reply from the server, successful or not, so that the cart on the screen always matches the server data.
@@ -55,6 +56,8 @@ async function addProductToTheCart(addBtn){
         }
     } catch (error){
         showErrorMessage(somethingWentWrongPhrase, error);
+    } finally {
+        addBtn.disabled = false;
     }
 }
 
