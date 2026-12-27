@@ -1,5 +1,5 @@
 // app.js
-import { // Thanks to imports, the file can access the functions from `shared.js`. The import line immediately reveals the file's dependencies.
+import {
     renderHeader,
     renderFooter,
     attachAnEventListenerToHeaderBtns

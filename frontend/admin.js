@@ -1,5 +1,5 @@
 // admin.js
-import { // Thanks to imports, the file can access the functions and variables from `shared.js`. The import line immediately reveals the file's dependencies.
+import {
     renderHeader,
     renderFooter,
     serverAddress,
@@ -41,7 +41,7 @@ const loginContainer = document.getElementById('login-container');
 const inputAdminPassword = document.getElementById('input-admin-password');
 const loginBtn = document.getElementById('login-btn');
 const logoutBtn = document.getElementById('logout-btn');
-const formContainer = document.getElementById('form-container');
+const addFormContainer = document.getElementById('add-form-container');
 const editFormContainer = document.getElementById('edit-form-container');
 const filledFieldsAndPositivePricePhrase = 'All fields must be filled in. The price must be greater than 0.';
 const failedToLoadProductsPhrase = 'Failed to load products. Please check the server.';
@@ -52,7 +52,7 @@ closeEditWindow();
 renderHeader('admin');
 renderFooter('admin');
 
-const navigationContainer = document.getElementById('navigation-container');
+const navigationContainer = document.getElementById('navigation-container'); // Created by `renderHeader`, so it can only be found after the header is rendered.
 
 if(sessionStorage.getItem(tokenLabelPhrase)){ // A saved token keeps the administrator logged in after the page is reloaded.
     showTheAdminPage();
@@ -109,7 +109,7 @@ async function deleteProduct(deleteBtn){
             method: 'DELETE',
             headers: { 'Authorization': returnTextForTokenHeader() },
         });
-        if(checkTheServerResponseStatus(deleteResponse)){
+        if(hasTheSessionEnded(deleteResponse)){
             return;
         }
         loadProducts();
@@ -141,7 +141,7 @@ function openEditWindow(editBtn){
 }
 
 function closeEditWindow(){
-    modalOverlay.style.display = 'none'; // Hide the modal window.
+    modalOverlay.style.display = 'none';
 }
 
 function showTheAdminPage(){
@@ -160,13 +160,17 @@ function hideTheAdminPage(){
 }
 
 // Returns `true` if the server rejected the token with a `401` error and closes the admin page; otherwise, returns `false`.
-function checkTheServerResponseStatus(serverResponse){
+function hasTheSessionEnded(serverResponse){
     if(serverResponse.status === 401){
         hideTheAdminPage();
         showErrorMessage('Session ended, please log in again', `The server rejected the token and returned an error with ${serverResponse.status}`);
         return true;
     }
     return false;
+}
+
+function returnHeaders(){
+    return { 'Content-Type': 'application/json', 'Authorization': returnTextForTokenHeader() };
 }
 
 loginContainer.addEventListener('submit', async (event) => {
@@ -196,9 +200,7 @@ loginContainer.addEventListener('submit', async (event) => {
     }
 });
 
-logoutBtn.addEventListener('click', () => {
-    hideTheAdminPage();
-});
+logoutBtn.addEventListener('click', hideTheAdminPage);
 
 adminProductsContainer.addEventListener('click', (event) => { // A single event handler on a persistent container works for all buttons, even those created later, so it doesn't need to be re-attached after every re-render of the container.
     const deleteBtn = event.target.closest('.delete-btn');
@@ -210,7 +212,7 @@ adminProductsContainer.addEventListener('click', (event) => { // A single event 
     }
 });
 
-formContainer.addEventListener('submit', async (event) => {
+addFormContainer.addEventListener('submit', async (event) => {
     event.preventDefault();
     const newProduct = createProductFromFields(inputNameOfTheProduct, inputCategoryOfTheProduct, inputDescriptionOfTheProduct, inputPriceOfTheProduct, inputPhotoOfTheProduct);
     if(hasTheFormInvalidFields(newProduct)){
@@ -222,20 +224,16 @@ formContainer.addEventListener('submit', async (event) => {
     try {
         const postResponse = await fetch(`${serverAddress}/api/products`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': returnTextForTokenHeader() },
+            headers: returnHeaders(),
             body: JSON.stringify(newProduct),
         });
-        if(checkTheServerResponseStatus(postResponse)){
+        if(hasTheSessionEnded(postResponse)){
             return;
         }
         loadProducts();
-        if(postResponse.ok){ // Clear form fields and display a toast message only if the response from the server is successful. Therefore, in the event of an error, the form remains filled out, and the administrator can correct the data.
-            inputNameOfTheProduct.value = ''; // Clear the field after sending data to the server.
-            inputDescriptionOfTheProduct.value = '';
-            inputPriceOfTheProduct.value = '';
-            inputPhotoOfTheProduct.value = ''; // Clear the plain text, not the array that is created within the object.
-            inputCategoryOfTheProduct.selectedIndex = 0; // Reset the drop-down list, where the first option has the index `0`, so that the category is set back to the default for the next product.
-            showToastMessage(`${nameOfTheProduct} added successfully to the ${capitalizeEachWord(newProduct.Category)} category`); // At this moment, the form fields have already been cleared, and the object still holds the values.
+        if(postResponse.ok){ // The form is cleared only after success, so after an error the data can be corrected.
+            addFormContainer.reset();
+            showToastMessage(`${nameOfTheProduct} added successfully to the ${capitalizeEachWord(newProduct.Category)} category`);
         } else {
             const errorTextFromTheServer = await createStringForTheToast(postResponse);
             showErrorMessage(`${nameOfTheProduct} was not added${errorTextFromTheServer}`, `Failed to add the product. The server returned an error with ${postResponse.status}`);
@@ -259,10 +257,10 @@ editFormContainer.addEventListener('submit', async (event) => {
     try {
         const putResponse = await fetch(`${serverAddress}/api/products/${currentEditId}`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json', 'Authorization': returnTextForTokenHeader() },
+            headers: returnHeaders(),
             body: JSON.stringify(changedProduct),
         });
-        if(checkTheServerResponseStatus(putResponse)){
+        if(hasTheSessionEnded(putResponse)){
             return;
         }
         loadProducts();
@@ -280,9 +278,7 @@ editFormContainer.addEventListener('submit', async (event) => {
     }
 });
 
-cancelBtn.addEventListener('click', () => {
-    closeEditWindow();
-});
+cancelBtn.addEventListener('click', closeEditWindow);
 
 document.addEventListener('keydown', (event) => {
     if(event.key === 'Escape'){

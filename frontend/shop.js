@@ -1,5 +1,5 @@
 // shop.js
-import { // Thanks to imports, the file can access the functions and variables from `shared.js`. The import line immediately reveals the file's dependencies.
+import {
     renderHeader,
     renderFooter,
     serverAddress,
@@ -21,8 +21,8 @@ import {
     loadProducts
 } from './catalog.js';
 
-const queryString = window.location.search; // Get the `queryString`, the part of the address starting from `?`, including it.
-const params = new URLSearchParams(queryString); // Make an object from the `queryString` to read the value of the `category` parameter.
+const queryString = window.location.search;
+const params = new URLSearchParams(queryString);
 const categoryParam = params.get('category'); // Retrieve the value of the `category` parameter from the address (or `null` if the parameter is missing), so that the shop immediately displays products from only that category.
 const shopProductsContainer = document.getElementById('products-container');
 const errorLoadingProductsPhrase = `We couldn't load the products. Please try again later.`;
@@ -47,7 +47,7 @@ async function addProductToTheCart(addBtn){
     const nameOfTheProduct = capitalizeEachWord(productToAdd.name);
     addBtn.disabled = true;
     try {
-        const postResponse = await fetch(`${serverAddress}/api/cart/${addBtn.dataset.id}`, { method: 'POST' }); // Add the product to the cart on the server.
+        const postResponse = await fetch(`${serverAddress}/api/cart/${addBtn.dataset.id}`, { method: 'POST' });
         loadProductsInTheCart(); // Reload the cart from `cart.js` after any reply from the server, successful or not, so that the cart on the screen always matches the server data.
         if(postResponse.ok){
             showToastMessage(`${nameOfTheProduct} added successfully to the cart`);

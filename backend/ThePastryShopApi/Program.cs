@@ -97,7 +97,7 @@ app.MapPost("/api/login", (PasswordFromFrontend passwordFromFrontend) =>
 // Return the list of all products from the database.
 app.MapGet("/api/products", async (AppDbContext dbContext) => Results.Ok(await dbContext.Products.ToListAsync()));
 
-// Return one product from the database by its `id`; if no such product exists, respond with a 404 error.
+// If no product with this `id` exists, respond with a 404 error; otherwise, return the product from the database.
 app.MapGet("/api/products/{id}", async (AppDbContext dbContext, int id) =>
 {
     var productToReturn = await dbContext.Products.FirstOrDefaultAsync(product => product.Id == id);
@@ -108,7 +108,7 @@ app.MapGet("/api/products/{id}", async (AppDbContext dbContext, int id) =>
     return Results.NotFound();
 });
 
-// Clean and validate the data from the frontend; if it is valid, create the product in the database and return it; otherwise, respond with a 400 error.
+// Clean and validate the data from the frontend; if it is invalid, respond with a 400 error; otherwise, create the product in the database and return it with a 201 status code.
 app.MapPost("/api/products", async (AppDbContext dbContext, ProductFromBody productFromBody) =>
 {
     string? errorMsgOrNull = CleanTheFrontendDataAndFindTheError(productFromBody);
@@ -125,11 +125,11 @@ app.MapPost("/api/products", async (AppDbContext dbContext, ProductFromBody prod
         Price = productFromBody.Price,
     };
     dbContext.Products.Add(newProduct);
-    await dbContext.SaveChangesAsync(); // `SaveChangesAsync` saves the product prepared by `Add` to the database.
-    return Results.Ok(newProduct);
+    await dbContext.SaveChangesAsync();
+    return Results.Created($"/api/products/{newProduct.Id}", newProduct);
 }).RequireAuthorization(adminPolicy);
 
-// Delete a product from the database by its `id` and return the deleted product; if no such product exists, respond with a 404 error.
+// Find the product by its `id`; if no such product exists, respond with a 404 error; otherwise, delete it from the database and return it.
 app.MapDelete("/api/products/{id}", async (AppDbContext dbContext, int id) =>
 {
     var productToDelete = await dbContext.Products.FirstOrDefaultAsync(product => product.Id == id);
@@ -142,7 +142,7 @@ app.MapDelete("/api/products/{id}", async (AppDbContext dbContext, int id) =>
     return Results.NotFound();
 }).RequireAuthorization(adminPolicy);
 
-// Clean and validate the data from the frontend; if it is valid, edit the product in the database and return it; otherwise, respond with a 400 error; if no such product exists, respond with a 404 error.
+// Clean and validate the data from the frontend; if it is invalid, respond with a 400 error; if no such product exists, respond with a 404 error; otherwise, edit the product in the database and return it.
 app.MapPut("/api/products/{id}", async (AppDbContext dbContext, int id, ProductFromBody productFromBody) =>
 {
     string? errorMsgOrNull = CleanTheFrontendDataAndFindTheError(productFromBody);
@@ -178,7 +178,7 @@ app.MapGet("/api/cart", async (AppDbContext dbContext) =>
     return Results.Ok(cart);
 });
 
-// Add a product from the database to the cart using its `id`; if the card for this product already exists, increment its quantity by one; otherwise, create a new card; if the product does not exist in the database, respond with a 404 error.
+// Find the product by its `id`; if it does not exist in the database, respond with a 404 error; otherwise, increase the quantity in its card or create a new card, and return the card.
 app.MapPost("/api/cart/{id}", async (AppDbContext dbContext, int id) =>
 {
     var productFromTheDatabase = await dbContext.Products.FirstOrDefaultAsync(product => product.Id == id);
@@ -196,7 +196,6 @@ app.MapPost("/api/cart/{id}", async (AppDbContext dbContext, int id) =>
                 ProductItem = productFromTheDatabase,
                 Quantity = 1,
                 AddedAt = DateTime.UtcNow,
-                IsSelected = false,
             };
             cart.Add(productCardInTheCart); // The `cart` is a list in memory, not a database table, so `SaveChangesAsync` is not needed.
         }
@@ -205,7 +204,7 @@ app.MapPost("/api/cart/{id}", async (AppDbContext dbContext, int id) =>
     return Results.NotFound();
 });
 
-// Change the quantity of a product in its card in the cart and return the card; if no such card exists, respond with a 404 error; if the quantity is less than one, respond with a 400 error.
+// Find the card by its `id`; if no such card exists, respond with a 404 error; if the quantity is less than one, respond with a 400 error; otherwise, change the quantity and return the card.
 app.MapPut("/api/cart/{id}", (int id, UpdateQuantityRequest quantityRequest) =>
 {
     var cardToUpdate = cart.FirstOrDefault(cartItem => cartItem.ProductItem?.Id == id);
@@ -221,7 +220,7 @@ app.MapPut("/api/cart/{id}", (int id, UpdateQuantityRequest quantityRequest) =>
     return Results.NotFound();
 });
 
-// Take a value from the checkbox on the frontend and write it to `IsSelected` of the product card in the cart; return the card with the updated `IsSelected` value; if no such card exists, respond with a 404 error.
+// Find the card by its `id`; if no such card exists, respond with a 404 error; otherwise, write the checkbox value to `IsSelected` and return the card.
 app.MapPut("/api/cart/{id}/checkbox", (int id, UpdateSelectedRequest selectedRequest) =>
 {
     var cardToSelect = cart.FirstOrDefault(cartItem => cartItem.ProductItem?.Id == id);
@@ -233,14 +232,14 @@ app.MapPut("/api/cart/{id}/checkbox", (int id, UpdateSelectedRequest selectedReq
     return Results.NotFound();
 });
 
-// Remove all selected cards from the cart after the "Buy" button is clicked, simulating a purchase; return the cart after removal.
+// Remove all selected cards from the cart, simulating a purchase; return the cart after removal.
 app.MapDelete("/api/cart/checked", () =>
 {
     cart.RemoveAll(cartItem => cartItem.IsSelected);
     return Results.Ok(cart);
 });
 
-// Remove one card from the cart by its `id` and return the card; if no such card exists, respond with a 404 error.
+// Find the card by its `id`; if no such card exists, respond with a 404 error; otherwise, remove it from the cart and return it.
 app.MapDelete("/api/cart/{id}", (int id) =>
 {
     var cardToRemove = cart.FirstOrDefault(cartItem => cartItem.ProductItem?.Id == id);
@@ -252,9 +251,10 @@ app.MapDelete("/api/cart/{id}", (int id) =>
     return Results.NotFound();
 });
 
+// Replaces every group of whitespace characters with one space and removes spaces at the start and end.
 string RemoveExtraSpaces(string productInformation)
 {
-    return Regex.Replace(productInformation, @"\s+", " ").Trim(); // The pattern `\s+` matches any group of whitespace characters in a row; `Trim()` then removes the single space left at the start and end.
+    return Regex.Replace(productInformation, @"\s+", " ").Trim();
 }
 
 // Removes extra spaces in the name and description, including those between words; removes spaces at the start and end of the category and converts it to lowercase; `null` becomes an empty string so that the cleaning does not fail and the validation rejects it later.

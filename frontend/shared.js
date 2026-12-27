@@ -20,13 +20,13 @@ const addressHTML = `<address>
 
 const copyrightHTML = '<p>&copy; Charodiya, 2026</p>';
 
-const searchProductsFieldHTML = '<input type="search" id="input-search-products" aria-label="Search products">';
+const searchProductsFieldHTML = '<input type="search" id="input-search-products" placeholder="Search products" aria-label="Search products">';
 
 const quantityOfProductsOnThePage = 12;
 
 const pageBtnsContainer = document.getElementById('page-btns-container');
 
-export function renderHeader(page){ // With `export`, a file can make functions and variables accessible so that other files can use them. Without `export`, everything remains inside the file.
+export function renderHeader(page){
     const header = document.getElementById('header-container');
     let headerHTML = logoHTML;
     switch(page){
@@ -76,10 +76,10 @@ export function findProductById(listOfProducts, button){
 
 export function showToastMessage(textMessage){
     const toastContainer = document.getElementById('toast-container');
-    const toastMessage = document.createElement('p'); // Create a new HTML element and save it in memory.
+    const toastMessage = document.createElement('p');
     toastMessage.textContent = textMessage;
-    toastContainer.append(toastMessage); // Add the new element to `toastContainer` and show it.
-    setTimeout(() => toastMessage.remove(), 3000); // An arrow function is needed to remove an element in 3 seconds, rather than immediately.
+    toastContainer.append(toastMessage);
+    setTimeout(() => toastMessage.remove(), 3000);
 }
 
 // Makes the first letter of each word uppercase and all other letters lowercase.
@@ -92,8 +92,9 @@ export function capitalizeEachWord(phrase){
         .join(' ');
 }
 
+// Removes spaces at the start and end of a phrase and turns several spaces inside it into one, so extra spaces do not affect the search or reach the server.
 export function removeExtraSpaces(phrase){
-    return phrase.trim().replace(/\s+/g, ' '); // Remove extra spaces in the middle using `replace()` and at the beginning and at the end of a phrase using `trim()`, ensuring the extra spaces do not affect the search and do not reach the server.
+    return phrase.trim().replace(/\s+/g, ' ');
 }
 
 export function hasTheFormInvalidFields(filledForm){

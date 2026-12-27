@@ -82,7 +82,7 @@ export async function loadProducts(){
         showProductsOfChosenCategory();
     } catch (error){
         productsContainer.innerHTML = errorLoadingProductsPhrase;
-        console.error(error); // Output the actual cause of the error to the console for the developer.
+        console.error(error);
         renderThePageBtns([]);
     }
 }

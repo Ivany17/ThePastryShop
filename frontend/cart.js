@@ -1,5 +1,5 @@
 // cart.js
-import { // Thanks to imports, the file can access the functions and variables from `shared.js`. The import line immediately reveals the file's dependencies.
+import {
     serverAddress,
     somethingWentWrongPhrase,
     showToastMessage,
@@ -15,15 +15,15 @@ const totalPriceContainer = document.getElementById('total-price-container');
 const cardsContainer = document.getElementById('cards-container');
 const buyBtn = document.getElementById('buy-btn');
 const errorLoadingCartPhrase = `We couldn't load the cart. Please try again later.`;
-let cartData; // Declare the variable outside so that all functions can use it.
+let cartData;
 
 // Attaches a click handler to the cart button that opens or closes the cart and loads its cards when it opens.
 export function launchTheCart(){
     const cartBtn = document.getElementById('cart-btn');
     cartBtn.addEventListener('click', () => {
         document.body.classList.toggle('open-cart-for-body');
-        cartContainer.classList.toggle('open-cart'); // Add and remove a class with a single click using `toggle`.
-        if(cartContainer.classList.contains('open-cart')){ // If the class is added, load the product cards in the cart.
+        cartContainer.classList.toggle('open-cart');
+        if(cartContainer.classList.contains('open-cart')){
             loadProductsInTheCart();
         }
     });
@@ -41,7 +41,7 @@ async function changeProductQuantity(quantityBtn){
     }
     const changeInQuantity = quantityBtn.classList.contains('plus-btn') ? 1 : -1;
     const newQuantity = cardWithQuantity.quantity + changeInQuantity; // The variable holds the current quantity of the product plus the change in quantity, without changing the quantity in the product card.
-    const changedQuantity = { // Save the new quantity of the product in its card into an object with a property expected by the server.
+    const changedQuantity = { // The server expects the new quantity as a property of an object.
         UpdateQuantity: newQuantity, // The property `UpdateQuantity` is from the class `UpdateQuantityRequest` in `Program.cs`.
     };
     quantityBtn.disabled = true; // Disable the button to prevent sending new requests before the previous one has been processed.
@@ -97,12 +97,12 @@ cardsContainer.addEventListener('click', (event) => { // A single event handler 
     }
 });
 
-cardsContainer.addEventListener('change', async (event) => { // The event `change` triggers when a checkbox is checked or unchecked.
+cardsContainer.addEventListener('change', async (event) => {
     const checkedCheckboxInTheCart = event.target.closest('.checked-product-in-the-cart');
     if(checkedCheckboxInTheCart === null){
         return;
     }
-    const checkboxStateObject = { // Store a `true` or `false` value in an object with a property expected by the server.
+    const checkboxStateObject = {
         IsSelected: checkedCheckboxInTheCart.checked, // The property `IsSelected` is from the class `UpdateSelectedRequest` in `Program.cs`.
     };
     try {
@@ -146,13 +146,13 @@ export async function loadProductsInTheCart(){
             console.error(`Failed to load the cart. The server returned an error with ${getCartResponse.status}`);
             return;
         }
-        cartData = await getCartResponse.json(); // Convert the JSON into a list of cards so that it can be used later.
+        cartData = await getCartResponse.json();
         const totalPrice = sumThePricesInTheCart(cartData);
         renderProductsInTheCart(cartData, totalPrice);
         const listOfSelectedCards = findTheSelectedCards(cartData);
         const totalPriceOfSelectedCards = sumThePricesInTheCart(listOfSelectedCards);
         buyBtn.textContent = `Buy for ${returnPriceWithTwoDecimalPlaces(totalPriceOfSelectedCards)} ₴`;
-        buyBtn.disabled = (listOfSelectedCards.length === 0); // If no cards are selected, the condition becomes `true`, which makes the button inactive, since the `disabled` property itself relies on `true`/`false` conditions.
+        buyBtn.disabled = listOfSelectedCards.length === 0;
     } catch (error){
         renderCartAfterLoadingError();
         console.error(error);
@@ -177,7 +177,7 @@ function renderProductsInTheCart(listOfCards, sumOfProductPrices){
         const productInTheCard = cardInTheCart.productItem;
         const nameOfProductForHTML = escapeHTML(capitalizeEachWord(productInTheCard.name));
         const idOfTheProduct = productInTheCard.id;
-        const checkInTag = cardInTheCart.isSelected ? 'checked' : ''; // The `checked` attribute is used so that a checkbox appears with a checkmark.
+        const checkInTag = cardInTheCart.isSelected ? 'checked' : '';
         const disabledInTag = cardInTheCart.quantity === 1 ? 'disabled' : ''; // The `disabled` attribute is added to the minus button at quantity 1, so a request that the server would reject (quantity below 1) is never sent.
         // The checkbox is wrapped in a `label` and the plus, minus and Remove buttons have an `aria-label`, so that a screen reader can announce which product each of them belongs to.
         return `
