@@ -75,10 +75,13 @@ export function findProductById(listOfProducts, button){
 }
 
 export function showToastMessage(textMessage){
+    const editContainer = document.getElementById('edit-container');
     const toastContainer = document.getElementById('toast-container');
+    const editToastContainer = document.getElementById('edit-toast-container');
     const toastMessage = document.createElement('p');
+    const chosenContainer = editContainer?.open ? editToastContainer : toastContainer; // Toast messages are not visible on the page when the edit window is open.
     toastMessage.textContent = textMessage;
-    toastContainer.append(toastMessage);
+    chosenContainer.append(toastMessage);
     setTimeout(() => toastMessage.remove(), 3000);
 }
 

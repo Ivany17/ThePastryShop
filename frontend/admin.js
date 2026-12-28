@@ -28,7 +28,7 @@ const inputPriceOfTheProduct = document.getElementById('input-price-of-the-produ
 const inputCategoryOfTheProduct = document.getElementById('input-category-of-the-product');
 const inputPhotoOfTheProduct = document.getElementById('input-photo-of-the-product');
 const addProductBtn = document.getElementById('add-product-btn');
-const modalOverlay = document.querySelector('.modal-overlay');
+const editContainer = document.getElementById('edit-container');
 const editNameOfTheProduct = document.getElementById('edit-name-of-the-product');
 const editDescriptionOfTheProduct = document.getElementById('edit-description-of-the-product');
 const editPriceOfTheProduct = document.getElementById('edit-price-of-the-product');
@@ -46,8 +46,6 @@ const editFormContainer = document.getElementById('edit-form-container');
 const filledFieldsAndPositivePricePhrase = 'All fields must be filled in. The price must be greater than 0.';
 const failedToLoadProductsPhrase = 'Failed to load products. Please check the server.';
 let currentEditId;
-
-closeEditWindow();
 
 renderHeader('admin');
 renderFooter('admin');
@@ -135,13 +133,12 @@ function openEditWindow(editBtn){
     editPriceOfTheProduct.value = productToEdit.price;
     editCategoryOfTheProduct.value = productToEdit.category.toLowerCase(); // Convert the category to lowercase, because the value in the database might start with an uppercase letter, while the values in the drop-down list are in lowercase.
     editPhotoOfTheProduct.value = productToEdit.photoLinks;
-    modalOverlay.style.display = 'flex';
-    editNameOfTheProduct.focus();
+    editContainer.showModal();
     currentEditId = productToEdit.id;
 }
 
 function closeEditWindow(){
-    modalOverlay.style.display = 'none';
+    editContainer.close();
 }
 
 function showTheAdminPage(){
@@ -279,11 +276,5 @@ editFormContainer.addEventListener('submit', async (event) => {
 });
 
 cancelBtn.addEventListener('click', closeEditWindow);
-
-document.addEventListener('keydown', (event) => {
-    if(event.key === 'Escape'){
-        closeEditWindow();
-    }
-});
 
 launchTheCatalog(renderAdminProducts, failedToLoadProductsPhrase, null);
