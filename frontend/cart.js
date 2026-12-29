@@ -23,9 +23,11 @@ export function launchTheCart(){
     cartBtn.addEventListener('click', () => {
         document.body.classList.toggle('open-cart-for-body');
         cartContainer.classList.toggle('open-cart');
-        if(cartContainer.classList.contains('open-cart')){
+        const isTheCartOpen = cartContainer.classList.contains('open-cart');
+        if(isTheCartOpen){
             loadProductsInTheCart();
         }
+        cartBtn.setAttribute('aria-expanded', isTheCartOpen);
     });
 }
 
@@ -42,16 +44,22 @@ async function changeProductQuantity(quantityBtn){
     const changeInQuantity = quantityBtn.classList.contains('plus-btn') ? 1 : -1;
     const newQuantity = cardWithQuantity.quantity + changeInQuantity; // The variable holds the current quantity of the product plus the change in quantity, without changing the quantity in the product card.
     const changedQuantity = { // The server expects the new quantity as a property of an object.
-        UpdateQuantity: newQuantity, // The property `UpdateQuantity` is from the class `UpdateQuantityRequest` in `Program.cs`.
+        quantity: newQuantity, // The server reads `quantity` into the `Quantity` property of `UpdateQuantityRequest` in `RequestClasses.cs`.
     };
     quantityBtn.disabled = true; // Disable the button to prevent sending new requests before the previous one has been processed.
+    const idOfTheBtn = quantityBtn.dataset.id;
     try {
-        const putQuantityResponse = await fetch(`${serverAddress}/api/cart/${quantityBtn.dataset.id}`, {
+        const putQuantityResponse = await fetch(`${serverAddress}/api/cart/${idOfTheBtn}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(changedQuantity),
         });
         await loadProductsInTheCart(); // `changeProductQuantity` waits for the cart to load and re-render, ensuring that the error message `somethingWentWrongPhrase` appears only after that.
+        const classOfTheBtn = quantityBtn.className;
+        const newQuantityBtn = cardsContainer.querySelector(`.${classOfTheBtn}[data-id="${idOfTheBtn}"]`); // Redrawing removes the clicked button, so the new one is found to give it the keyboard focus back.
+        const newPlusBtn = cardsContainer.querySelector(`.plus-btn[data-id="${idOfTheBtn}"]`);
+        const btnToFocus = newQuantityBtn?.disabled ? newPlusBtn : newQuantityBtn; // A disabled button cannot receive focus, so the plus button gets it instead.
+        btnToFocus?.focus();
         if(!putQuantityResponse.ok){
             showErrorMessage(somethingWentWrongPhrase, `Failed to change the quantity of the product in the cart. The server returned an error with ${putQuantityResponse.status}`);
         }
@@ -102,11 +110,12 @@ cardsContainer.addEventListener('change', async (event) => {
     if(checkedCheckboxInTheCart === null){
         return;
     }
+    const checkboxId = checkedCheckboxInTheCart.dataset.id;
     const checkboxStateObject = {
-        IsSelected: checkedCheckboxInTheCart.checked, // The property `IsSelected` is from the class `UpdateSelectedRequest` in `Program.cs`.
+        isSelected: checkedCheckboxInTheCart.checked, // The server reads `isSelected` into the `IsSelected` property of `UpdateSelectedRequest` in `RequestClasses.cs`.
     };
     try {
-        const putCheckboxResponse = await fetch(`${serverAddress}/api/cart/${checkedCheckboxInTheCart.dataset.id}/checkbox`, {
+        const putCheckboxResponse = await fetch(`${serverAddress}/api/cart/${checkboxId}/checkbox`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(checkboxStateObject),
@@ -117,7 +126,9 @@ cardsContainer.addEventListener('change', async (event) => {
     } catch (error){
         showErrorMessage(somethingWentWrongPhrase, error);
     }
-    loadProductsInTheCart(); // Placed after `try`/`catch` so it always runs: the browser toggles the checkbox itself before the server replies, so the cart must be redrawn from the server data even if the request failed.
+    await loadProductsInTheCart(); // Placed after `try`/`catch` so it always runs: the browser toggles the checkbox itself before the server replies, so the cart must be redrawn from the server data even if the request failed.
+    const newCheckbox = cardsContainer.querySelector(`.checked-product-in-the-cart[data-id="${checkboxId}"]`); // Redrawing removes the clicked checkbox, so the new one is found to give it the keyboard focus back.
+    newCheckbox?.focus();
 });
 
 buyBtn.addEventListener('click', async () => {

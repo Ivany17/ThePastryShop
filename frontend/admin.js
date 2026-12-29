@@ -58,11 +58,11 @@ if(sessionStorage.getItem(tokenLabelPhrase)){ // A saved token keeps the adminis
 
 function createProductFromFields(nameField, categoryField, descriptionField, priceField, photoField){
     return {
-        Name: removeExtraSpaces(nameField.value),
-        Category: categoryField.value,
-        Description: removeExtraSpaces(descriptionField.value),
-        Price: parseFloat(priceField.value),
-        PhotoLinks: [photoField.value],
+        name: removeExtraSpaces(nameField.value),
+        category: categoryField.value,
+        description: removeExtraSpaces(descriptionField.value),
+        price: parseFloat(priceField.value),
+        photoLinks: [photoField.value],
     };
 }
 
@@ -173,7 +173,7 @@ function returnHeaders(){
 loginContainer.addEventListener('submit', async (event) => {
     event.preventDefault();
     const passwordToBackend = {
-        Password: inputAdminPassword.value,
+        password: inputAdminPassword.value,
     };
     loginBtn.disabled = true;
     try {
@@ -216,7 +216,7 @@ addFormContainer.addEventListener('submit', async (event) => {
         showToastMessage(filledFieldsAndPositivePricePhrase);
         return;
     }
-    const nameOfTheProduct = capitalizeEachWord(newProduct.Name);
+    const nameOfTheProduct = capitalizeEachWord(newProduct.name);
     addProductBtn.disabled = true;
     try {
         const postResponse = await fetch(`${serverAddress}/api/products`, {
@@ -230,7 +230,7 @@ addFormContainer.addEventListener('submit', async (event) => {
         loadProducts();
         if(postResponse.ok){ // The form is cleared only after success, so after an error the data can be corrected.
             addFormContainer.reset();
-            showToastMessage(`${nameOfTheProduct} added successfully to the ${capitalizeEachWord(newProduct.Category)} category`);
+            showToastMessage(`${nameOfTheProduct} added successfully to the ${capitalizeEachWord(newProduct.category)} category`);
         } else {
             const errorTextFromTheServer = await createStringForTheToast(postResponse);
             showErrorMessage(`${nameOfTheProduct} was not added${errorTextFromTheServer}`, `Failed to add the product. The server returned an error with ${postResponse.status}`);
@@ -249,7 +249,7 @@ editFormContainer.addEventListener('submit', async (event) => {
         showToastMessage(filledFieldsAndPositivePricePhrase);
         return;
     }
-    const nameOfTheProduct = capitalizeEachWord(changedProduct.Name);
+    const nameOfTheProduct = capitalizeEachWord(changedProduct.name);
     saveChangesBtn.disabled = true;
     try {
         const putResponse = await fetch(`${serverAddress}/api/products/${currentEditId}`, {
@@ -260,9 +260,11 @@ editFormContainer.addEventListener('submit', async (event) => {
         if(hasTheSessionEnded(putResponse)){
             return;
         }
-        loadProducts();
+        await loadProducts();
         if(putResponse.ok){
             closeEditWindow();
+            const newEditBtn = adminProductsContainer.querySelector(`.edit-btn[data-id="${currentEditId}"]`); // Reloading the products redraws the cards, so the new Edit button is found to give it the keyboard focus back.
+            newEditBtn?.focus();
             showToastMessage(`${nameOfTheProduct} changed successfully`);
         } else {
             const errorTextFromTheServer = await createStringForTheToast(putResponse);

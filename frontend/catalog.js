@@ -66,23 +66,26 @@ function filterAndRenderByName(){
     numberOfTheCurrentPage = returnTheNumberOfTheExistingPage(filteredByName, numberOfTheCurrentPage);
     const currentListOfProductsOnTheSpecificPage = returnTheProductsOfThePage(filteredByName, numberOfTheCurrentPage);
     renderProducts(currentListOfProductsOnTheSpecificPage);
-    renderThePageBtns(filteredByName);
+    renderThePageBtns(filteredByName, numberOfTheCurrentPage);
+}
+
+function renderCatalogAfterLoadingError(){
+    productsContainer.innerHTML = errorLoadingProductsPhrase;
+    renderThePageBtns([]);
 }
 
 export async function loadProducts(){
     try {
         const getResponse = await fetch(`${serverAddress}/api/products`);
         if(!getResponse.ok){ // An unreachable server is handled by `catch`, so a server error response is stopped here before it is read as a list.
-            productsContainer.innerHTML = errorLoadingProductsPhrase;
+            renderCatalogAfterLoadingError();
             console.error(`Failed to load the products. The server returned an error with ${getResponse.status}`);
-            renderThePageBtns([]);
             return;
         }
         listOfProducts = await getResponse.json();
         showProductsOfChosenCategory();
     } catch (error){
-        productsContainer.innerHTML = errorLoadingProductsPhrase;
+        renderCatalogAfterLoadingError();
         console.error(error);
-        renderThePageBtns([]);
     }
 }

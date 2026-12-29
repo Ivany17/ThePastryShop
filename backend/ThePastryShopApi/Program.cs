@@ -17,6 +17,7 @@ var symmetricKey = new SymmetricSecurityKey(bytesKey); // The same key is used b
 
 const string adminPolicy = "OnlyForAdmin";
 const string adminRole = "Admin";
+const string allowFrontendPolicy = "AllowFrontend";
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -46,7 +47,7 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowFrontend", policy =>
+    options.AddPolicy(allowFrontendPolicy, policy =>
     {
         policy.WithOrigins("http://127.0.0.1:5500");
         policy.AllowAnyMethod();
@@ -62,20 +63,18 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseCors("AllowFrontend");
-
-app.UseHttpsRedirection();
+app.UseCors(allowFrontendPolicy);
 
 app.UseAuthentication();
 
 app.UseAuthorization();
 
-List<ProductCardInTheCart> cart = new();
+List<ProductCardInTheCart> cart = [];
 
 // Check the password; if the password is incorrect, respond with a 401 error; otherwise, create a token and return it with a 200 status code.
-app.MapPost("/api/login", (PasswordFromFrontend passwordFromFrontend) =>
+app.MapPost("/api/login", (LoginRequest loginRequest) =>
 {
-    if (passwordFromFrontend.Password != adminPassword)
+    if (loginRequest.Password != adminPassword)
     {
         return Results.Unauthorized();
     }
@@ -109,20 +108,20 @@ app.MapGet("/api/products/{id}", async (AppDbContext dbContext, int id) =>
 });
 
 // Clean and validate the data from the frontend; if it is invalid, respond with a 400 error; otherwise, create the product in the database and return it with a 201 status code.
-app.MapPost("/api/products", async (AppDbContext dbContext, ProductFromBody productFromBody) =>
+app.MapPost("/api/products", async (AppDbContext dbContext, ProductRequest productRequest) =>
 {
-    string? errorMsgOrNull = CleanTheFrontendDataAndFindTheError(productFromBody);
+    string? errorMsgOrNull = CleanTheFrontendDataAndFindTheError(productRequest);
     if (errorMsgOrNull != null)
     {
         return Results.BadRequest(errorMsgOrNull);
     }
     var newProduct = new Product
     {
-        Category = productFromBody.Category,
-        Name = productFromBody.Name,
-        PhotoLinks = productFromBody.PhotoLinks,
-        Description = productFromBody.Description,
-        Price = productFromBody.Price,
+        Category = productRequest.Category,
+        Name = productRequest.Name,
+        PhotoLinks = productRequest.PhotoLinks,
+        Description = productRequest.Description,
+        Price = productRequest.Price,
     };
     dbContext.Products.Add(newProduct);
     await dbContext.SaveChangesAsync();
@@ -143,9 +142,9 @@ app.MapDelete("/api/products/{id}", async (AppDbContext dbContext, int id) =>
 }).RequireAuthorization(adminPolicy);
 
 // Clean and validate the data from the frontend; if it is invalid, respond with a 400 error; if no such product exists, respond with a 404 error; otherwise, edit the product in the database and return it.
-app.MapPut("/api/products/{id}", async (AppDbContext dbContext, int id, ProductFromBody productFromBody) =>
+app.MapPut("/api/products/{id}", async (AppDbContext dbContext, int id, ProductRequest productRequest) =>
 {
-    string? errorMsgOrNull = CleanTheFrontendDataAndFindTheError(productFromBody);
+    string? errorMsgOrNull = CleanTheFrontendDataAndFindTheError(productRequest);
     if (errorMsgOrNull != null)
     {
         return Results.BadRequest(errorMsgOrNull);
@@ -153,11 +152,11 @@ app.MapPut("/api/products/{id}", async (AppDbContext dbContext, int id, ProductF
     var productToEdit = await dbContext.Products.FirstOrDefaultAsync(product => product.Id == id);
     if (productToEdit != null)
     {
-        productToEdit.Category = productFromBody.Category;
-        productToEdit.Name = productFromBody.Name;
-        productToEdit.PhotoLinks = productFromBody.PhotoLinks;
-        productToEdit.Description = productFromBody.Description;
-        productToEdit.Price = productFromBody.Price;
+        productToEdit.Category = productRequest.Category;
+        productToEdit.Name = productRequest.Name;
+        productToEdit.PhotoLinks = productRequest.PhotoLinks;
+        productToEdit.Description = productRequest.Description;
+        productToEdit.Price = productRequest.Price;
         await dbContext.SaveChangesAsync();
         return Results.Ok(productToEdit);
     }
@@ -210,11 +209,11 @@ app.MapPut("/api/cart/{id}", (int id, UpdateQuantityRequest quantityRequest) =>
     var cardToUpdate = cart.FirstOrDefault(cartItem => cartItem.ProductItem?.Id == id);
     if (cardToUpdate != null)
     {
-        if (quantityRequest.UpdateQuantity < 1)
+        if (quantityRequest.Quantity < 1)
         {
             return Results.BadRequest("Quantity must be at least 1");
         }
-        cardToUpdate.Quantity = quantityRequest.UpdateQuantity;
+        cardToUpdate.Quantity = quantityRequest.Quantity;
         return Results.Ok(cardToUpdate);
     }
     return Results.NotFound();
@@ -258,30 +257,30 @@ string RemoveExtraSpaces(string productInformation)
 }
 
 // Removes extra spaces in the name and description, including those between words; removes spaces at the start and end of the category and converts it to lowercase; `null` becomes an empty string so that the cleaning does not fail and the validation rejects it later.
-void CleanTheFrontendData(ProductFromBody productFromBody)
+void CleanTheFrontendData(ProductRequest productRequest)
 {
-    productFromBody.Name = RemoveExtraSpaces(productFromBody.Name ?? "");
-    productFromBody.Description = RemoveExtraSpaces(productFromBody.Description ?? "");
-    productFromBody.Category = productFromBody.Category?.ToLowerInvariant().Trim() ?? "";
+    productRequest.Name = RemoveExtraSpaces(productRequest.Name ?? "");
+    productRequest.Description = RemoveExtraSpaces(productRequest.Description ?? "");
+    productRequest.Category = productRequest.Category?.ToLowerInvariant().Trim() ?? "";
 }
 
 // Validates the category, name, description, and price; it does not make any changes and returns the text of the first error found, or `null` if there are no errors.
-string? FindTheErrorInData(ProductFromBody productFromBody)
+string? FindTheErrorInData(ProductRequest productRequest)
 {
-    var allowedCategories = new List<string> { "cake", "pastry", "cookie" };
-    if (!allowedCategories.Contains(productFromBody.Category))
+    List<string> allowedCategories = ["cake", "pastry", "cookie"];
+    if (!allowedCategories.Contains(productRequest.Category))
     {
         return $"You must choose the correct category: {string.Join(", ", allowedCategories)}";
     }
-    if (string.IsNullOrWhiteSpace(productFromBody.Name))
+    if (string.IsNullOrWhiteSpace(productRequest.Name))
     {
         return "Product name must not be empty";
     }
-    if (string.IsNullOrWhiteSpace(productFromBody.Description))
+    if (string.IsNullOrWhiteSpace(productRequest.Description))
     {
         return "Product description must not be empty";
     }
-    if (productFromBody.Price <= 0)
+    if (productRequest.Price <= 0)
     {
         return "Product price must not be 0 or less";
     }
@@ -289,38 +288,10 @@ string? FindTheErrorInData(ProductFromBody productFromBody)
 }
 
 // Cleans the data and then checks it, since the validation expects already cleaned values.
-string? CleanTheFrontendDataAndFindTheError(ProductFromBody productFromBody)
+string? CleanTheFrontendDataAndFindTheError(ProductRequest productRequest)
 {
-    CleanTheFrontendData(productFromBody);
-    return FindTheErrorInData(productFromBody);
+    CleanTheFrontendData(productRequest);
+    return FindTheErrorInData(productRequest);
 }
 
 app.Run();
-
-// Product data sent by the frontend in the request body.
-public class ProductFromBody
-{
-    public string Category { get; set; } = "";
-    public string Name { get; set; } = "";
-    public List<string> PhotoLinks { get; set; } = new();
-    public string Description { get; set; } = "";
-    public decimal Price { get; set; }
-}
-
-// New quantity for a product card in the cart, sent by the frontend.
-public class UpdateQuantityRequest
-{
-    public int UpdateQuantity { get; set; }
-}
-
-// New checkbox state for a product card in the cart, sent by the frontend.
-public class UpdateSelectedRequest
-{
-    public bool IsSelected { get; set; }
-}
-
-// Password sent by the frontend upon login.
-public class PasswordFromFrontend
-{
-    public string Password { get; set; } = "";
-}

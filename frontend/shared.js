@@ -18,12 +18,10 @@ const addressHTML = `<address>
         <p>8 am - 5 pm</p>
     </address>`;
 
-const copyrightHTML = '<p>&copy; Charodiya, 2026</p>';
-
+const theCurrentYear = new Date().getFullYear();
+const copyrightHTML = `<p>&copy; Charodiya, ${theCurrentYear}</p>`;
 const searchProductsFieldHTML = '<input type="search" id="input-search-products" placeholder="Search products" aria-label="Search products">';
-
 const quantityOfProductsOnThePage = 12;
-
 const pageBtnsContainer = document.getElementById('page-btns-container');
 
 export function renderHeader(page){
@@ -36,7 +34,7 @@ export function renderHeader(page){
         case 'shop':
             headerHTML += searchProductsFieldHTML;
             headerHTML += navHTML;
-            headerHTML += '<button id="cart-btn" aria-label="Open and close the cart">🛒</button>';
+            headerHTML += '<button id="cart-btn" aria-label="Open and close the cart" aria-expanded="false">🛒</button>';
             break;
         case 'admin':
             headerHTML += '<div id="navigation-container" hidden>';
@@ -101,7 +99,7 @@ export function removeExtraSpaces(phrase){
 }
 
 export function hasTheFormInvalidFields(filledForm){
-    return filledForm.Name.length === 0 || filledForm.Description.length === 0 || Number.isNaN(filledForm.Price) || filledForm.Price <= 0;
+    return filledForm.name.length === 0 || filledForm.description.length === 0 || Number.isNaN(filledForm.price) || filledForm.price <= 0;
 }
 
 // Returns a price as text for display only, so that every price in the project looks the same and the format can be changed in one place.
@@ -140,6 +138,8 @@ export function attachAnEventListenerToPageBtns(whatToDoWithThePageNumber){
         }
         const pageNumber = parseInt(clickedPageBtn.dataset.page, 10);
         whatToDoWithThePageNumber(pageNumber);
+        const currentPageBtn = pageBtnsContainer.querySelector('[aria-current="page"]'); // Redrawing removes the clicked button, so the keyboard focus is moved to the new button of the current page.
+        currentPageBtn.focus();
     });
 }
 
@@ -176,10 +176,13 @@ function returnTheQuantityOfThePages(listOfProducts){
     return Math.ceil(listOfProducts.length / quantityOfProductsOnThePage);
 }
 
-export function renderThePageBtns(listOfProducts){
+export function renderThePageBtns(listOfProducts, numberOfTheCurrentPage){
     const theQuantityOfThePages = returnTheQuantityOfThePages(listOfProducts);
     const thePageBtnNumbers = Array.from({ length: theQuantityOfThePages }, (emptyPlace, index) => index + 1); // Adds 1 to each `index`, because positions in the list are counted starting from 0, while page numbers start from 1.
-    const pageBtnHTML = thePageBtnNumbers.map((page) => `<button data-page="${page}">${page}</button>`).join('');
+    const pageBtnHTML = thePageBtnNumbers.map((page) => {
+        const ariaCurrentTag = page === numberOfTheCurrentPage ? 'aria-current="page"' : '';
+        return `<button data-page="${page}" ${ariaCurrentTag}>${page}</button>`;
+    }).join('');
     pageBtnsContainer.innerHTML = pageBtnHTML;
 }
 
@@ -190,6 +193,11 @@ export function filterByName(listOfProducts, searchText){
 
 export function filterByCategory(listOfProducts, category){
     return listOfProducts.filter((product) => product.category.toLowerCase() === category);
+}
+
+export function markTheChosenCategoryBtn(chosenCategory){
+    const chosenCategoryBtn = document.querySelector(`nav [data-category="${chosenCategory}"]`);
+    chosenCategoryBtn?.setAttribute('aria-current', 'true');
 }
 
 // Returns the same page number if such a page exists, the number of the last page if the number is too large, and the same number if there are no pages at all.
