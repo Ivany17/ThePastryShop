@@ -197,6 +197,8 @@ export function filterByCategory(listOfProducts, category){
 
 export function markTheChosenCategoryBtn(chosenCategory){
     const chosenCategoryBtn = document.querySelector(`nav [data-category="${chosenCategory}"]`);
+    const markedCategoryBtn = document.querySelector(`nav [aria-current]`);
+    markedCategoryBtn?.removeAttribute('aria-current');
     chosenCategoryBtn?.setAttribute('aria-current', 'true');
 }
 

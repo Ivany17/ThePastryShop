@@ -8,7 +8,8 @@ import {
     renderThePageBtns,
     attachAnEventListenerToHeaderBtns,
     attachAnEventListenerToPageBtns,
-    filterByCategory
+    filterByCategory,
+    markTheChosenCategoryBtn
 } from './shared.js';
 
 const productsContainer = document.getElementById('products-container');
@@ -48,8 +49,9 @@ function showCurrentListOfProducts(currentListOfProducts){
     filterAndRenderByName();
 }
 
-// Shows the products of the chosen category, or all products if no category is chosen.
+// Marks the button of the chosen category and shows its products, or all products if no category is chosen.
 function showProductsOfChosenCategory(){
+    markTheChosenCategoryBtn(chosenCategory ?? '');
     if(!listOfProducts){
         return;
     }
