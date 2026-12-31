@@ -14,7 +14,7 @@ const navHTML = `<nav>
 
 const addressHTML = `<address>
         <p>Osvita street, 35</p>
-        <p>+380 95 768 09 33</p>
+        <p><a href="tel:+380957680933">+380 95 768 09 33</a></p>
         <p>8 am - 5 pm</p>
     </address>`;
 
@@ -34,7 +34,7 @@ export function renderHeader(page){
         case 'shop':
             headerHTML += searchProductsFieldHTML;
             headerHTML += navHTML;
-            headerHTML += '<button id="cart-btn" aria-label="Open and close the cart" aria-expanded="false">🛒</button>';
+            headerHTML += '<button id="cart-btn" aria-label="Cart" aria-expanded="false">🛒</button>';
             break;
         case 'admin':
             headerHTML += '<div id="navigation-container" hidden>';
@@ -180,8 +180,8 @@ export function renderThePageBtns(listOfProducts, numberOfTheCurrentPage){
     const theQuantityOfThePages = returnTheQuantityOfThePages(listOfProducts);
     const thePageBtnNumbers = Array.from({ length: theQuantityOfThePages }, (emptyPlace, index) => index + 1); // Adds 1 to each `index`, because positions in the list are counted starting from 0, while page numbers start from 1.
     const pageBtnHTML = thePageBtnNumbers.map((page) => {
-        const ariaCurrentTag = page === numberOfTheCurrentPage ? 'aria-current="page"' : '';
-        return `<button data-page="${page}" ${ariaCurrentTag}>${page}</button>`;
+        const ariaCurrentInTag = page === numberOfTheCurrentPage ? 'aria-current="page"' : '';
+        return `<button data-page="${page}" ${ariaCurrentInTag}>${page}</button>`;
     }).join('');
     pageBtnsContainer.innerHTML = pageBtnHTML;
 }
@@ -198,7 +198,7 @@ export function filterByCategory(listOfProducts, category){
 export function markTheChosenCategoryBtn(chosenCategory){
     const chosenCategoryBtn = document.querySelector(`nav [data-category="${chosenCategory}"]`);
     const markedCategoryBtn = document.querySelector(`nav [aria-current]`);
-    markedCategoryBtn?.removeAttribute('aria-current');
+    markedCategoryBtn?.removeAttribute('aria-current'); // The old mark is removed first, so choosing the marked category again does not leave its button unmarked.
     chosenCategoryBtn?.setAttribute('aria-current', 'true');
 }
 

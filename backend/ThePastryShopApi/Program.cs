@@ -267,6 +267,9 @@ void CleanTheFrontendData(ProductRequest productRequest)
 // Validates the category, name, description, and price; it does not make any changes and returns the text of the first error found, or `null` if there are no errors.
 string? FindTheErrorInData(ProductRequest productRequest)
 {
+    const int nameLimit = 60;
+    const int descriptionLimit = 300;
+    const int priceLimit = 100000;
     List<string> allowedCategories = ["cake", "pastry", "cookie"];
     if (!allowedCategories.Contains(productRequest.Category))
     {
@@ -283,6 +286,18 @@ string? FindTheErrorInData(ProductRequest productRequest)
     if (productRequest.Price <= 0)
     {
         return "Product price must not be 0 or less";
+    }
+    if (productRequest.Name.Length > nameLimit)
+    {
+        return $"Product name must not be longer than {nameLimit} characters";
+    }
+    if (productRequest.Description.Length > descriptionLimit)
+    {
+        return $"Product description must not be longer than {descriptionLimit} characters";
+    }
+    if (productRequest.Price > priceLimit)
+    {
+        return $"Product price must not be greater than {priceLimit}";
     }
     return null;
 }

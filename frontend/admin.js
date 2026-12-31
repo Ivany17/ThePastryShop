@@ -111,6 +111,7 @@ async function deleteProduct(deleteBtn){
             return;
         }
         loadProducts();
+        adminProductsContainer.focus(); // Reloading the products redraws the cards, so the focus is moved to their container, which stays.
         if(deleteResponse.ok){
             showToastMessage(`${nameOfTheProduct} deleted successfully`);
         } else {
@@ -118,6 +119,8 @@ async function deleteProduct(deleteBtn){
         }
     } catch (error){
         showErrorMessage(`${nameOfTheProduct} was not deleted. Check if the server is running.`, error);
+        deleteBtn.disabled = false;
+        deleteBtn.focus(); // A disabled button loses the keyboard focus, so it is returned after the button is enabled again.
     } finally {
         deleteBtn.disabled = false;
     }
@@ -175,6 +178,7 @@ loginContainer.addEventListener('submit', async (event) => {
     const passwordToBackend = {
         password: inputAdminPassword.value,
     };
+    const isLoginBtnFocused = document.activeElement === loginBtn;
     loginBtn.disabled = true;
     try {
         const postResponse = await fetch(`${serverAddress}/api/login`, {
@@ -194,6 +198,9 @@ loginContainer.addEventListener('submit', async (event) => {
         showErrorMessage('The login was not successful. Check if the server is running.', error);
     } finally {
         loginBtn.disabled = false;
+        if(isLoginBtnFocused){
+            loginBtn.focus(); // A disabled button loses the keyboard focus, so it is returned after the button is enabled again.
+        }
     }
 });
 
@@ -217,6 +224,7 @@ addFormContainer.addEventListener('submit', async (event) => {
         return;
     }
     const nameOfTheProduct = capitalizeEachWord(newProduct.name);
+    const isAddProductBtnFocused = document.activeElement === addProductBtn;
     addProductBtn.disabled = true;
     try {
         const postResponse = await fetch(`${serverAddress}/api/products`, {
@@ -239,6 +247,9 @@ addFormContainer.addEventListener('submit', async (event) => {
         showErrorMessage(`${nameOfTheProduct} was not added. Check if the server is running.`, error);
     } finally {
         addProductBtn.disabled = false;
+        if(isAddProductBtnFocused){
+            addProductBtn.focus(); // A disabled button loses the keyboard focus, so it is returned after the button is enabled again.
+        }
     }
 });
 
@@ -250,6 +261,7 @@ editFormContainer.addEventListener('submit', async (event) => {
         return;
     }
     const nameOfTheProduct = capitalizeEachWord(changedProduct.name);
+    const isSaveChangesBtnFocused = document.activeElement === saveChangesBtn;
     saveChangesBtn.disabled = true;
     try {
         const putResponse = await fetch(`${serverAddress}/api/products/${currentEditId}`, {
@@ -274,6 +286,9 @@ editFormContainer.addEventListener('submit', async (event) => {
         showErrorMessage(`${nameOfTheProduct} was not changed. Check if the server is running.`, error);
     } finally {
         saveChangesBtn.disabled = false;
+        if(isSaveChangesBtnFocused){
+            saveChangesBtn.focus(); // A disabled button loses the keyboard focus, so it is returned after the button is enabled again.
+        }
     }
 });
 

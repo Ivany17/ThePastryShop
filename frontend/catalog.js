@@ -51,7 +51,7 @@ function showCurrentListOfProducts(currentListOfProducts){
 
 // Marks the button of the chosen category and shows its products, or all products if no category is chosen.
 function showProductsOfChosenCategory(){
-    markTheChosenCategoryBtn(chosenCategory ?? '');
+    markTheChosenCategoryBtn(chosenCategory ?? ''); // The All button has an empty `data-category`, so an empty string stands for no chosen category.
     if(!listOfProducts){
         return;
     }

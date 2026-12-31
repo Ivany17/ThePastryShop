@@ -66,6 +66,7 @@ async function changeProductQuantity(quantityBtn){
     } catch (error){
         showErrorMessage(somethingWentWrongPhrase, error);
         quantityBtn.disabled = false; // Enable the button if the server fails to respond and the cart is not re-rendered, allowing the user to retry without reloading the page.
+        quantityBtn.focus(); // A disabled button loses the keyboard focus, so it is returned after the button is enabled again.
     }
 }
 
@@ -84,6 +85,7 @@ async function removeProductFromTheCart(removeBtn){
             method: 'DELETE',
         });
         loadProductsInTheCart();
+        cardsContainer.focus(); // Redrawing removes the Remove button, so the focus is moved to the cards container, which stays.
         if(removeResponse.ok){
             showToastMessage(`${nameOfTheProduct} removed successfully from the cart`);
         } else {
@@ -92,6 +94,7 @@ async function removeProductFromTheCart(removeBtn){
     } catch (error){
         showErrorMessage(somethingWentWrongPhrase, error);
         removeBtn.disabled = false;
+        removeBtn.focus(); // A disabled button loses the keyboard focus, so it is returned after the button is enabled again.
     }
 }
 
@@ -138,6 +141,7 @@ buyBtn.addEventListener('click', async () => {
             method: 'DELETE',
         });
         loadProductsInTheCart();
+        cardsContainer.focus(); // The Buy button is disabled during the request, so the focus is moved to the cards container, which stays.
         if(buySelectedResponse.ok){
             showToastMessage('Purchase completed successfully');
         } else {
@@ -146,6 +150,7 @@ buyBtn.addEventListener('click', async () => {
     } catch (error){
         showErrorMessage(somethingWentWrongPhrase, error);
         buyBtn.disabled = false;
+        buyBtn.focus(); // A disabled button loses the keyboard focus, so it is returned after the button is enabled again.
     }
 });
 
@@ -188,13 +193,13 @@ function renderProductsInTheCart(listOfCards, sumOfProductPrices){
         const productInTheCard = cardInTheCart.productItem;
         const nameOfProductForHTML = escapeHTML(capitalizeEachWord(productInTheCard.name));
         const idOfTheProduct = productInTheCard.id;
-        const checkInTag = cardInTheCart.isSelected ? 'checked' : '';
+        const checkedInTag = cardInTheCart.isSelected ? 'checked' : '';
         const disabledInTag = cardInTheCart.quantity === 1 ? 'disabled' : ''; // The `disabled` attribute is added to the minus button at quantity 1, so a request that the server would reject (quantity below 1) is never sent.
         // The checkbox is wrapped in a `label` and the plus, minus and Remove buttons have an `aria-label`, so that a screen reader can announce which product each of them belongs to.
         return `
             <div class="product-card-in-the-cart">
                 <label>
-                    <input type="checkbox" class="checked-product-in-the-cart" data-id="${idOfTheProduct}" ${checkInTag}> Select ${nameOfProductForHTML} for purchase
+                    <input type="checkbox" class="checked-product-in-the-cart" data-id="${idOfTheProduct}" ${checkedInTag}> Select ${nameOfProductForHTML} for purchase
                 </label>
                 <button class="remove-btn" data-id="${idOfTheProduct}" aria-label="Remove ${nameOfProductForHTML} from the cart">Remove</button>
                 <h2>${nameOfProductForHTML}</h2>

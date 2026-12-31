@@ -58,6 +58,7 @@ async function addProductToTheCart(addBtn){
         showErrorMessage(somethingWentWrongPhrase, error);
     } finally {
         addBtn.disabled = false;
+        addBtn.focus(); // A disabled button loses the keyboard focus, so it is returned after the button is enabled again.
     }
 }
 
